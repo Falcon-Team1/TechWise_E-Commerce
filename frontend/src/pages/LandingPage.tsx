@@ -31,6 +31,7 @@ const capabilities: { icon: IconName; title: string; text: string }[] = [
     text: 'Purchases become owned assets with ownership, evidence and a second life through the marketplace.',
   },
 ];
+
 /*hager*/
 /** The four trust tiers the interface never merges. */
 const trustTiers: { label: string; text: string; icon: IconName }[] = [
