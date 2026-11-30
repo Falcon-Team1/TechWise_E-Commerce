@@ -1,4 +1,4 @@
-﻿import { apiUrl } from '../../config/env';
+import { apiUrl } from '../../config/env';
 import { apiRequest } from './client';
 import { getAccessToken } from '../auth/session';
 

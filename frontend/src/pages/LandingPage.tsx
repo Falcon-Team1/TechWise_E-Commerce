@@ -32,6 +32,7 @@ const capabilities: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
+/*hager*/
 /** The four trust tiers the interface never merges. */
 const trustTiers: { label: string; text: string; icon: IconName }[] = [
   {
