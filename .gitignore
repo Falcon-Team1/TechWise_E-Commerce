@@ -1,0 +1,28 @@
+# Local secrets and configuration
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+
+# Frontend build and dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Backend build output
+backend/**/bin/
+backend/**/obj/
+backend/TestResults/
+
+# Local evidence storage
+backend/evidence/
+**/techwise-evidence/
+
+# Editor and OS noise
+.vs/
+.idea/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db

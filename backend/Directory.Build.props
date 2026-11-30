@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Microsoft.Data.SqlClient (pulled in by EF Core SQL Server) depends on
+    System.Security.Cryptography.Pkcs 9.0.11. The advisory is patched only in 11.0.0, which targets
+    net11.0 and cannot be referenced from this net10.0 solution. The affected code path is Pkcs
+    message signing/encryption (SQL Server Always Encrypted), which TechWise does not use and does
+    not enable. Suppressed narrowly by advisory ID so every other NuGet audit check stays active.
+    Recorded in docs/DATABASE_IMPLEMENTATION.md § Security notes.
+  -->
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-846f-f764-76mx" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2fmv-rv2c-59x7" />
+  </ItemGroup>
+
+</Project>

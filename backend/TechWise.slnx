@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TechWise.Api/TechWise.Api.csproj" />
+    <Project Path="src/TechWise.Application/TechWise.Application.csproj" />
+    <Project Path="src/TechWise.Domain/TechWise.Domain.csproj" />
+    <Project Path="src/TechWise.Infrastructure/TechWise.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TechWise.Api.Tests/TechWise.Api.Tests.csproj" />
+  </Folder>
+</Solution>
