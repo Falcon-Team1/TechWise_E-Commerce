@@ -1,0 +1,17 @@
+@TechWise_Api_HostAddress = http://localhost:5080
+
+### Liveness — expect 200 with an "ok" status
+GET {{TechWise_Api_HostAddress}}/api/v1/system/health
+Accept: application/json
+
+### Readiness — expect 503 until the DBMS decision (UD-01) is resolved
+GET {{TechWise_Api_HostAddress}}/api/v1/system/readiness
+Accept: application/json
+
+### Unknown route — expect problem+json 404
+GET {{TechWise_Api_HostAddress}}/api/v1/system/does-not-exist
+Accept: application/json
+
+### OpenAPI document (Development only)
+GET {{TechWise_Api_HostAddress}}/openapi/v1.json
+Accept: application/json
