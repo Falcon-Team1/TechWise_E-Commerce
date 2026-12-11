@@ -18,14 +18,12 @@ export interface TopBarProps {
 export function TopBar({ onOpenMenu }: TopBarProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { session } = useSession();
+  const { session, signOut } = useSession();
   const signedIn = Boolean(session);
   const { entries } = useCompare();
   const cartCount = useCartCount();
   const [query, setQuery] = useState('');
 
-  // The header never owns cart facts. It refreshes the displayed total from the backend when the
-  // session changes or after a navigation, so additions and removals stay authoritative.
   useEffect(() => {
     if (!signedIn) {
       setCartCount(0);
@@ -55,6 +53,12 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
     event.preventDefault();
     const trimmed = query.trim();
     navigate(trimmed ? `/search-results?q=${encodeURIComponent(trimmed)}` : '/hardware');
+  };
+
+  const handleSignOut = () => {
+    signOut();
+    setCartCount(0);
+    navigate('/sign-in');
   };
 
   return (
@@ -121,6 +125,16 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
             </span>
             <span className={styles.accountText}>{session ? session.user.displayName : 'Sign in'}</span>
           </Link>
+          {session ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className={styles.account}
+              style={{ borderRadius: '999px' }}
+            >
+              Sign out
+            </button>
+          ) : null}
           <IconButton
             className={styles.menuButton}
             icon="menu"
