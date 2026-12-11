@@ -293,10 +293,14 @@ export function ProductPage() {
                     <span>{review.title ?? `${review.rating} of 5`}</span>
                     {review.isVerifiedOwnership ? <Badge tone="success">Verified owner</Badge> : <Badge tone="warning">Unverified</Badge>}
                   </div>
+                  
                   <span className="text-xs dim" aria-label={`Rated ${review.rating} of 5`}>
-                    {'★'.repeat(review.rating)}
-                    {'☆'.repeat(Math.max(0, 5 - review.rating))} · {review.rating} of 5
-                  </span>
+  <span className={styles.reviewStars}>
+    {'★'.repeat(review.rating)}
+    {'☆'.repeat(Math.max(0, 5 - review.rating))}
+  </span>
+  {' '}· {review.rating} of 5
+</span>
                   <p className="text-sm">{review.body}</p>
                   <span className="text-xs dim">
                     {review.authorDisplayName} · {new Date(review.createdAt).toLocaleDateString()}
