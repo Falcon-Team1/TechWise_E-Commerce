@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, ButtonLink, Container } from '../components/ui';
 import { Icon, type IconName } from '../components/ui/Icon';
@@ -58,7 +58,6 @@ const trustTiers: { label: string; text: string; icon: IconName }[] = [
   },
 ];
 
-/** Seven readable chapters for the full product journey, without inventing a new lifecycle rule. */
 const lifecycle: { n: string; title: string; text: string; icon: IconName }[] = [
   {
     n: '01',
@@ -145,21 +144,53 @@ function ShowcaseProduct({ product, compact = false }: { product: ProductSummary
   );
 }
 
-/** Public landing. The normal entry is Landing → Home; there is no splash handoff. */
 export function LandingPage() {
   useDocumentTitle('TechWise — Know what you buy');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const { session } = useSession();
+  const [lifecycleVisible, setLifecycleVisible] = useState(false);
+  const lifecycleSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    const target = lifecycleSectionRef.current;
+    if (!target) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setLifecycleVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setLifecycleVisible(true);
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.18 },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const catalogue = useApiResource(
     (signal) => getProducts({ page: 1, pageSize: 8, sort: 'rating' }, signal),
     { key: 'landing-showcase' },
   );
-  const products = catalogue.data?.items.map((item) => item.product).slice(0, 7) ?? [];
-  const heroProducts = products.slice(0, 3);
-  const gridProducts = products.slice(3, 7);
-  const [lead, ...rest] = heroProducts;
+  const products = catalogue.data?.items.map((item) => item.product).slice(0, 5) ?? [];
+  const lead = products[0];
+  const gridProducts = products.slice(1, 5);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -197,7 +228,7 @@ export function LandingPage() {
       </header>
 
       <Container>
-        <section className={styles.hero} aria-labelledby="landing-title">
+        <section className={styles.hero} data-section="hero" aria-labelledby="landing-title">
           <div className={styles.heroCopy}>
             <div className={styles.heroShieldRow}>
               <ShieldMark size={46} />
@@ -207,9 +238,15 @@ export function LandingPage() {
               Evidence before the checkout button
             </span>
             <h1 id="landing-title" className={styles.title}>
-              Know what you buy.
+              <span className={styles.titleWord} style={{ animationDelay: '0.08s' }}>Know</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '0.24s' }}>what</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '0.4s' }}>you</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '0.56s' }}>buy.</span>
               <br />
-              Prove what you own.
+              <span className={styles.titleWord} style={{ animationDelay: '0.78s' }}>Prove</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '0.94s' }}>what</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '1.1s' }}>you</span>{' '}
+              <span className={styles.titleWord} style={{ animationDelay: '1.26s' }}>own.</span>
             </h1>
             <p className={styles.lede}>
               TechWise is a product-intelligence storefront. Every specification keeps its source,
@@ -258,11 +295,6 @@ export function LandingPage() {
             {lead ? (
               <>
                 <ShowcaseProduct product={lead} />
-                <div className={styles.showcaseRow}>
-                  {rest.map((product) => (
-                    <ShowcaseProduct key={product.productId} product={product} compact />
-                  ))}
-                </div>
                 <p className={styles.showcaseNote}>
                   <Icon name="database" size={13} />
                   Products, prices and ratings are read from the live catalogue.
@@ -292,7 +324,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.trust} aria-labelledby="trust-title">
+        <section className={styles.trust} data-section="trust" aria-labelledby="trust-title">
           <div className={styles.sectionLead}>
             <span className={styles.kicker}>Why it is different</span>
             <h2 id="trust-title" className={styles.sectionTitle}>
@@ -317,7 +349,7 @@ export function LandingPage() {
         </section>
 
         {gridProducts.length > 0 ? (
-          <section className={styles.section} aria-labelledby="catalogue-title">
+          <section className={styles.section} data-section="catalogue" aria-labelledby="catalogue-title">
             <div className={styles.sectionHead}>
               <div>
                 <span className={styles.kicker}>Live catalogue</span>
@@ -335,7 +367,7 @@ export function LandingPage() {
           </section>
         ) : null}
 
-        <section className={styles.section} aria-labelledby="capabilities-title">
+        <section className={styles.section} data-section="capabilities" aria-labelledby="capabilities-title">
           <div className={styles.sectionHead}>
             <div>
               <span className={styles.kicker}>What you can do</span>
@@ -355,7 +387,13 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.section} id="lifecycle" aria-labelledby="lifecycle-title">
+        <section
+          ref={lifecycleSectionRef}
+          className={styles.section}
+          data-section="lifecycle"
+          id="lifecycle"
+          aria-labelledby="lifecycle-title"
+        >
           <div className={styles.sectionHead}>
             <div>
               <span className={styles.kicker}>The full journey</span>
@@ -365,8 +403,12 @@ export function LandingPage() {
             </div>
           </div>
           <ol className={styles.lifecycle}>
-            {lifecycle.map((stage) => (
-              <li key={stage.n}>
+            {lifecycle.map((stage, index) => (
+              <li
+                key={stage.n}
+                className={lifecycleVisible ? styles.stageVisible : styles.stageHidden}
+                style={{ animationDelay: lifecycleVisible ? `${index * 0.3}s` : '0s' }}
+              >
                 <span className={styles.stageNumber}>{stage.n}</span>
                 <div>
                   <b>{stage.title}</b>
@@ -378,7 +420,7 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <section className={styles.cta} aria-labelledby="cta-title">
+        <section className={styles.cta} data-section="cta" aria-labelledby="cta-title">
           <div>
             <span className={styles.kicker}>Ready when you are</span>
             <h2 id="cta-title">Bring your next decision into focus</h2>

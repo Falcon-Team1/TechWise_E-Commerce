@@ -465,6 +465,19 @@ export function ProductPage() {
                       {new Date(review.createdAt).toLocaleDateString()}
                     </time>
                   </p>
+
+                  
+                  <span className="text-xs dim" aria-label={`Rated ${review.rating} of 5`}>
+  <span className={styles.reviewStars}>
+    {'★'.repeat(review.rating)}
+    {'☆'.repeat(Math.max(0, 5 - review.rating))}
+  </span>
+  {' '}· {review.rating} of 5
+</span>
+                  <p className="text-sm">{review.body}</p>
+                  <span className="text-xs dim">
+                    {review.authorDisplayName} · {new Date(review.createdAt).toLocaleDateString()}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -829,7 +829,7 @@
 
 .ratingRow b { color: var(--ink); }
 
-.stars { color: #b45309; letter-spacing: 1px; font-size: 0.72rem; }
+.stars { color: #ffcc12; letter-spacing: 1px; font-size: 0.72rem; }
 
 .specList {
   display: flex;
@@ -1298,7 +1298,7 @@ select.filterSelect {
 .authPage {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-  min-height: calc(100vh - var(--header-h) - 80px);
+  min-height:auto;
   margin: 0 0 40px;
   border: 1px solid var(--line);
   border-radius: var(--r-2xl);
@@ -1311,8 +1311,8 @@ select.filterSelect {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 30px;
-  padding: 42px;
+  gap: 16px;
+  padding: 30px;
   background: var(--dark);
   color: var(--on-dark);
   overflow: hidden;
@@ -1348,7 +1348,7 @@ select.filterSelect {
 .authPanel {
   display: grid;
   align-content: center;
-  padding: 44px clamp(24px, 5vw, 56px);
+  padding: 20px clamp(24px, 5vw, 56px);
 }
 
 .authTabs {
@@ -1357,7 +1357,7 @@ select.filterSelect {
   padding: 4px;
   border-radius: 999px;
   background: var(--surface-2);
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   width: fit-content;
 }
 
@@ -1377,15 +1377,15 @@ select.filterSelect {
 .authTabActive { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 
 .authHeading { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -0.03em; }
-.authSub { margin: 0 0 22px; color: var(--ink-2); font-size: 0.86rem; }
+.authSub { margin: 0 0 8px; color: var(--ink-2); font-size: 0.86rem; }
 
-.authForm { display: grid; gap: 14px; }
+.authForm { display: grid; gap: 6px; }
 
-.field { display: grid; gap: 6px; font-size: 0.76rem; font-weight: 600; color: var(--ink-2); }
+.field { display: grid; gap: 2px; font-size: 0.76rem; font-weight: 600; color: var(--ink-2); }
 
 .field input,
 .field select {
-  padding: 11px 13px;
+  padding: 11px 7px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
@@ -1460,7 +1460,7 @@ select.filterSelect {
   gap: 8px;
   justify-content: space-between;
   align-items: center;
-  margin-top: 16px;
+  margin-top: 10px;
   font-size: 0.76rem;
   color: var(--ink-3);
 }

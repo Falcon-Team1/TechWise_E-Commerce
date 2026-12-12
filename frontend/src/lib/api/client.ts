@@ -10,23 +10,28 @@ import type { ProblemDetails } from './contracts';
 import { ApiError, problemToApiError, toApiError } from './errors';
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'signal' | 'body'> {
-  /** JSON payload; serialised automatically. */
   json?: unknown;
-  /** Raw body when the caller needs full control. */
   body?: BodyInit | null;
-  /** Per-request timeout. Defaults to 10 seconds. Set to 0 to disable. */
   timeoutMs?: number;
   signal?: AbortSignal;
-  /**
-   * HTTP statuses whose JSON body is a valid domain payload rather than a
-   * failure. Used by readiness, which returns 503 with a state document until
-   * UD-01 is resolved.
-   */
   acceptedStatuses?: number[];
 }
 
-const DEFAULT_TIMEOUT_MS = 10_000;
+const DEFAULT_TIMEOUT_MS = 60_000;
 const CORRELATION_HEADER = 'X-Correlation-Id';
+const CACHE_TTL_MS = 300_000;
+
+interface CacheEntry {
+  expiresAt: number;
+  data: unknown;
+}
+
+const responseCache = new Map<string, CacheEntry>();
+
+function buildCacheKey(method: string, path: string, json: unknown, headers?: HeadersInit): string {
+  const authHeader = new Headers(headers).get('Authorization') ?? '';
+  return `${method}:${path}:${authHeader}:${json === undefined ? '' : JSON.stringify(json)}`;
+}
 
 function createRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -134,14 +139,6 @@ async function readProblem(response: Response): Promise<ProblemDetails | null> {
   }
 }
 
-/**
- * Typed fetch wrapper for the TechWise API.
- *
- * - Resolves with the direct JSON payload on success (no envelope).
- * - Normalises every failure into `ApiError`, including RFC 7807 problems.
- * - Sends and surfaces `X-Correlation-Id` for support and log correlation.
- * - Never reads a base URL from anywhere except `config/env.ts`.
- */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const {
     timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -152,6 +149,19 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     acceptedStatuses = [],
     ...rest
   } = options;
+
+  const method = (rest.method ?? 'GET').toUpperCase();
+  const cacheKey = buildCacheKey(method, path, json, headers);
+
+  if (method === 'GET') {
+    const cached = responseCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    if (cached) {
+      responseCache.delete(cacheKey);
+    }
+  }
 
   const controller = new AbortController();
   let timedOut = false;
@@ -234,7 +244,14 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
     if (contentType.includes('json')) {
       try {
-        return JSON.parse(text) as T;
+        const parsed = JSON.parse(text) as T;
+        if (method === 'GET') {
+          responseCache.set(cacheKey, {
+            expiresAt: Date.now() + CACHE_TTL_MS,
+            data: parsed,
+          });
+        }
+        return parsed;
       } catch (error) {
         throw new ApiError({
           kind: 'parse',
@@ -244,6 +261,13 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
           cause: error,
         });
       }
+    }
+
+    if (method === 'GET') {
+      responseCache.set(cacheKey, {
+        expiresAt: Date.now() + CACHE_TTL_MS,
+        data: text,
+      });
     }
 
     return text as T;

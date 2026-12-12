@@ -38,20 +38,22 @@ function isSession(value: unknown): value is StoredSession {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
+  
 
   const candidate = value as Partial<StoredSession>;
-
   return typeof candidate.accessToken === 'string'
     && typeof candidate.expiresAtUtc === 'string'
     && typeof candidate.user === 'object'
     && candidate.user !== null;
 }
 
+
 export function getSession(): StoredSession | null {
   if (typeof window === 'undefined') {
     return null;
   }
 
+  
   const raw = window.sessionStorage.getItem(STORAGE_KEY);
 
   if (raw === snapshotRaw) {

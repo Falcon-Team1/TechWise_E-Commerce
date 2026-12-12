@@ -1,3 +1,13 @@
+
+.reviewStars {
+  color: #f59e0b;
+  letter-spacing: 1px;
+}
+
+
+
+
+
 .chip {
   display: inline-flex;
   align-items: center;
