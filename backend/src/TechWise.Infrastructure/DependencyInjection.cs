@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -6,6 +7,7 @@ using TechWise.Application.Abstractions.Ai;
 using TechWise.Application.Abstractions.Audit;
 using TechWise.Application.Abstractions.Identity;
 using TechWise.Application.Abstractions.Persistence;
+using TechWise.Application.Account;
 using TechWise.Application.Catalog;
 using TechWise.Application.Commerce;
 using TechWise.Application.Compatibility;
@@ -13,11 +15,13 @@ using TechWise.Application.Decision;
 using TechWise.Application.Identity;
 using TechWise.Application.Lifecycle;
 using TechWise.Application.Marketplace;
+using TechWise.Application.Notifications;
 using TechWise.Application.Ownership;
 using TechWise.Application.Persistence;
 using TechWise.Application.ProductTruth;
 using TechWise.Application.Search;
 using TechWise.Infrastructure.Ai;
+using TechWise.Infrastructure.Account;
 using TechWise.Infrastructure.Audit;
 using TechWise.Infrastructure.Catalog;
 using TechWise.Infrastructure.Commerce;
@@ -26,6 +30,7 @@ using TechWise.Infrastructure.Decision;
 using TechWise.Infrastructure.Identity;
 using TechWise.Infrastructure.Lifecycle;
 using TechWise.Infrastructure.Marketplace;
+using TechWise.Infrastructure.Notifications;
 using TechWise.Infrastructure.Ownership;
 using TechWise.Infrastructure.Persistence;
 using TechWise.Infrastructure.ProductTruth;
@@ -109,10 +114,34 @@ public static class DependencyInjection
 
             return new UnconfiguredAiInterpretationService();
         });
-        services.AddSingleton<TechWise.Application.Search.IAiRequirementInterpreter>(sp =>
-            (TechWise.Application.Search.IAiRequirementInterpreter)sp.GetRequiredService<IAiInterpretationService>());
-        services.AddSingleton<TechWise.Application.Evidence.IEvidenceStorage, Evidence.LocalEvidenceStorage>();
+
+        services.AddSingleton<Evidence.LocalEvidenceStorage>();
+        services.AddScoped<TechWise.Application.Evidence.IEvidenceStorage, Evidence.DatabaseEvidenceStorage>();
         services.AddSingleton<ICurrentUserAccessor, AnonymousCurrentUserAccessor>();
+
+        // Transactional email is dev/console only in this milestone. The provider name is
+        // configuration-driven so a deployment can register a real sender without changing services.
+        services.Configure<EmailOptions>(options =>
+        {
+            configuration?.GetSection(EmailOptions.SectionName).Bind(options);
+
+            if (string.IsNullOrWhiteSpace(options.DevOutboxPath))
+            {
+                options.DevOutboxPath = Path.Combine(Path.GetTempPath(), "techwise-dev-outbox");
+            }
+        });
+
+        var emailProvider = configuration?.GetValue("Email:Provider", "console") ?? "console";
+
+        if (string.Equals(emailProvider, "console", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IEmailSender, DevelopmentEmailSender>();
+        }
+        else
+        {
+            // No SMTP/SendGrid/SES adapter ships here; fail honest instead of pretending delivery.
+            services.AddSingleton<IEmailSender, DisabledEmailSender>();
+        }
 
         // Payment is provider-neutral. The mock adapter is the default; a production adapter can be
         // registered by the host without changing CommerceService or any API contract.
@@ -146,17 +175,26 @@ public static class DependencyInjection
     private static void RegisterBusinessServices(IServiceCollection services)
     {
         services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IOfferService, OfferService>();
+        services.AddScoped<TechWise.Application.Search.IAiSearchInterpreter, AiSearchInterpreter>();
+        services.AddScoped<Search.AiCatalogueSearchService>();
         services.AddScoped<ISearchService, SearchService>();
         services.AddScoped<ICompatibilityService, CompatibilityService>();
         services.AddScoped<IDecisionService, DecisionService>();
         services.AddScoped<IOwnershipService, OwnershipService>();
         services.AddScoped<IMarketplaceService, MarketplaceService>();
+        services.AddScoped<IListingPhotoService, ListingPhotoService>();
         services.AddScoped<ILifecycleAdvisorService, LifecycleAdvisorService>();
         services.AddScoped<ICommerceService, CommerceService>();
         services.AddScoped<TechWise.Application.Comparison.IComparisonService, Comparison.ComparisonService>();
         services.AddScoped<TechWise.Application.Admin.IUserAdministrationService, Admin.UserAdministrationService>();
+        services.AddScoped<IAiComparisonAdvisor, AiComparisonAdvisor>();
         services.AddScoped<IDecisionInterviewService, DecisionInterviewService>();
+        services.AddScoped<IProductFitService, ProductFitService>();
         services.AddScoped<IProductTruthService, ProductTruthService>();
+        services.AddScoped<ISavedComparisonService, SavedComparisonService>();
+        services.AddScoped<IUserPreferenceService, UserPreferenceService>();
+        services.AddScoped<IDecisionHistoryService, DecisionHistoryService>();
     }
 
     private static void RegisterSqlServer(IServiceCollection services, string connectionString, bool enableSensitiveDataLogging)

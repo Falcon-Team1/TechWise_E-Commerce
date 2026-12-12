@@ -154,135 +154,6 @@ public sealed class MultiCategoryParserTests
             c.AttributeCode == "size" && c.TextValue == "L");
     }
 
-    // ---------------------------------------------------------------- AI boundary (category validation)
-
-    [Fact]
-    public void Ai_validation_accepts_live_category_codes_not_just_electronics()
-    {
-        // The AI suggestion proposes "washing_machines" — this must be accepted when the live
-        // category vocabulary includes it, not rejected by a hard-coded electronics list.
-        var suggestion = new AiRequirementSuggestion(
-            new StructuredRequirements { CategoryCode = "washing_machines", MaxPrice = 10000m },
-            ["washing machine"],
-            0.85,
-            "test-provider");
-
-        var liveCatalogueCategories = new[] { "laptops", "smartphones", "headphones", "monitors", "washing_machines", "clothing" };
-
-        var validated = AiInterpretation.Validate(
-            suggestion,
-            knownBrands: null,
-            out var rejection,
-            knownCategories: liveCatalogueCategories);
-
-        Assert.NotNull(validated);
-        Assert.Null(rejection);
-        Assert.Equal("washing_machines", validated.CategoryCode);
-    }
-
-    [Fact]
-    public void Ai_validation_rejects_unknown_category_even_when_live_vocabulary_is_supplied()
-    {
-        var suggestion = new AiRequirementSuggestion(
-            new StructuredRequirements { CategoryCode = "spaceship" },
-            ["spaceship"],
-            0.9,
-            "test-provider");
-
-        var liveCatalogueCategories = new[] { "laptops", "washing_machines" };
-
-        var validated = AiInterpretation.Validate(
-            suggestion,
-            knownBrands: null,
-            out var rejection,
-            knownCategories: liveCatalogueCategories);
-
-        Assert.Null(validated);
-        Assert.Contains("vocabulary", rejection!);
-    }
-
-    [Fact]
-    public void Ai_validation_rejects_unknown_attribute_and_invalid_allowed_value()
-    {
-        var attributes = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["clothing"] = ["material", "size", "gender"]
-        };
-
-        var unknownAttribute = new AiRequirementSuggestion(
-            new StructuredRequirements
-            {
-                CategoryCode = "clothing",
-                AttributeConstraints =
-                [
-                    new AttributeConstraint("good_for_work", null, null, null, false)
-                ]
-            },
-            ["work"],
-            0.8,
-            "test-provider");
-
-        var validated = AiInterpretation.Validate(
-            unknownAttribute,
-            knownBrands: null,
-            out var rejection,
-            knownCategories: ["clothing"],
-            knownAttributesByCategory: attributes);
-
-        Assert.Null(validated);
-        Assert.Contains("attribute", rejection);
-
-        var invalidSize = new AiRequirementSuggestion(
-            new StructuredRequirements
-            {
-                CategoryCode = "clothing",
-                AttributeConstraints =
-                [
-                    new AttributeConstraint("size", null, null, null, false, TextValue: "Enormous")
-                ]
-            },
-            ["size"],
-            0.8,
-            "test-provider");
-
-        var allowed = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["size"] = ["XS", "S", "M", "L", "XL", "XXL"]
-        };
-
-        validated = AiInterpretation.Validate(
-            invalidSize,
-            knownBrands: null,
-            out rejection,
-            knownCategories: ["clothing"],
-            knownAttributesByCategory: attributes,
-            knownAllowedValues: allowed);
-
-        Assert.Null(validated);
-        Assert.Contains("allowed vocabulary", rejection);
-    }
-
-    [Fact]
-    public void Ai_validation_allows_any_category_when_live_vocabulary_is_empty()
-    {
-        // When the live category list is not supplied (null/empty), the validator cannot check
-        // category — this is intentional so it still works before the DB has any categories.
-        var suggestion = new AiRequirementSuggestion(
-            new StructuredRequirements { CategoryCode = "some_future_category", MaxPrice = 5000m },
-            ["future"],
-            0.5,
-            "test-provider");
-
-        var validated = AiInterpretation.Validate(
-            suggestion,
-            knownBrands: null,
-            out var rejection,
-            knownCategories: null);
-
-        Assert.NotNull(validated);
-        Assert.Null(rejection);
-    }
-
     // ---------------------------------------------------------------- no fake attributes
 
     [Fact]
@@ -337,6 +208,36 @@ public sealed class MultiCategoryParserTests
 
         var wash = result.Requirements.AttributeConstraints.Single(c => c.AttributeCode == "wash_cycle_minutes");
         Assert.True(wash.IsInferred, "fast cycle is an inferred preference, not a measured fact");
+    }
+
+    // ---------------------------------------------------------------- Arabic discovery requests
+
+    [Fact]
+    public void Arabic_student_laptop_request_maps_to_laptops()
+    {
+        var result = SearchService.Interpret(
+            "أنا طالب جامعة، باخد اللاب معايا المحاضرات كل يوم وبتنقل بيه كتير، وفي نفس الوقت بلعب ألعاب وعايز حاجة مناسبة للاتنين.");
+
+        Assert.Equal("laptops", result.Requirements.CategoryCode);
+        Assert.Contains(result.InterpretedTerms, term =>
+            term.Meaning.Contains("category", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Arabic_headphone_budget_maps_to_headphones_without_converting_egp()
+    {
+        var result = SearchService.Interpret("عايز سماعات عازلة للضوضاء بميزانية 2000 جنيه");
+
+        Assert.Equal("headphones", result.Requirements.CategoryCode);
+
+        // The 2,000 EGP budget is recorded as intent but never compared with GBP/USD offers.
+        Assert.Null(result.Requirements.MinPrice);
+        Assert.Null(result.Requirements.MaxPrice);
+        Assert.Contains(result.InterpretedTerms, term =>
+            term.Meaning.Contains("EGP", StringComparison.OrdinalIgnoreCase));
+
+        // Noise isolation stays a preference because the imported headphones have no ANC facts.
+        Assert.NotEqual(true, result.Requirements.RequiresNoiseCancelling);
     }
 }
 

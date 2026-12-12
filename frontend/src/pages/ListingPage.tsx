@@ -27,6 +27,8 @@ import {
 } from '../lib/api/techwise';
 import { CheckoutForm } from '../features/shop/CheckoutForm';
 import { ProductImage } from '../features/shop/ProductImage';
+import { ListingPhotoThumb } from '../features/shop/ListingPhotoThumb';
+import shopStyles from '../features/shop/shop.module.css';
 import { selectPrimaryImage } from '../features/shop/productImageSelection';
 import styles from '../features/techwise/techwise.module.css';
 import { useApiResource } from '../hooks/useApiResource';
@@ -174,6 +176,11 @@ export function ListingPage() {
         eyebrow={`${item.brand} · ${readableLabel(item.statusCode)}`}
         title={item.title ?? item.productName}
         lede={item.description ?? 'The seller did not provide a description.'}
+        breadcrumbs={[
+          { label: 'Home', to: '/home' },
+          { label: 'Marketplace', to: '/market' },
+          { label: item.title ?? item.productName },
+        ]}
         actions={
           <>
             <ButtonLink to={`/product/${item.productId}`} variant="secondary">Product facts</ButtonLink>
@@ -203,6 +210,29 @@ export function ListingPage() {
               className={styles.listingMedia}
               showProvenance
             />
+            {item.photos && item.photos.length > 0 ? (
+              <Card>
+                <CardHeader
+                  kicker="Seller photos"
+                  title="Selected by the seller"
+                  description="These photos become visible to everyone only after the listing passes eligibility review and is published. They are separate from private evidence."
+                />
+                <ul className={shopStyles.photoGrid}>
+                  {item.photos.map((photo) => (
+                    <li key={photo.listingPhotoId} className={shopStyles.photoCell}>
+                      <ListingPhotoThumb
+                        listingId={item.resaleListingId}
+                        photo={photo}
+                        alt={`Seller photo ${photo.displayOrder + 1} of ${item.productName}`}
+                      />
+                      <span className={shopStyles.photoMeta}>
+                        {photo.pixelWidth} × {photo.pixelHeight}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
             <Card>
               <CardHeader kicker="Trust tiers" title="What is claimed, submitted, and assessed" description="These classes are never merged into one badge. The three records below come from different tables." />
               <div className={styles.tableWrap}>

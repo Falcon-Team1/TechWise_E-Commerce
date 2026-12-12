@@ -38,6 +38,31 @@ public sealed class CommerceService(
             .FirstOrDefaultAsync(item => item.ProductId == request.ProductId && item.StatusCode == ProductStatusCodeCodes.Published, cancellationToken)
             .ConfigureAwait(false) ?? throw new KeyNotFoundException("The product does not exist or is not published.");
 
+        ProductOffer? offer = null;
+
+        if (request.OfferId is { } offerId)
+        {
+            offer = await context.ProductOffers.AsNoTracking()
+                .Include(candidate => candidate.Supplier)
+                .FirstOrDefaultAsync(
+                    candidate => candidate.ProductOfferId == offerId && candidate.ProductId == product.ProductId,
+                    cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new ArgumentException("The selected offer does not belong to this product.", nameof(request));
+
+            if (!offer.IsPurchasableInternally)
+            {
+                throw new ArgumentException(
+                    "This offer is supplied by an external retailer. Open the retailer's page instead of adding it to a TechWise cart.",
+                    nameof(request));
+            }
+
+            if (offer.AvailabilityCode != OfferAvailabilityCodes.Available)
+            {
+                throw new ArgumentException("This offer is no longer available.", nameof(request));
+            }
+        }
+
         var cart = await GetOrCreateCartAsync(userId, cancellationToken).ConfigureAwait(false);
         var item = await context.CartItems.FirstOrDefaultAsync(entry => entry.CartId == cart.CartId && entry.ProductId == product.ProductId, cancellationToken).ConfigureAwait(false);
         if (item is null)
@@ -47,15 +72,18 @@ public sealed class CommerceService(
                 CartId = cart.CartId,
                 ProductId = product.ProductId,
                 Quantity = request.Quantity,
-                UnitPrice = product.ReferencePrice ?? 0m,
-                CurrencyCode = product.CurrencyCode
+                ProductOfferId = offer?.ProductOfferId,
+                UnitPrice = offer?.NativePrice ?? product.ReferencePrice ?? 0m,
+                CurrencyCode = offer?.CurrencyCode ?? product.CurrencyCode
             };
             context.CartItems.Add(item);
         }
         else
         {
             item.Quantity = Math.Clamp(item.Quantity + request.Quantity, 1, 20);
-            item.UnitPrice = product.ReferencePrice ?? 0m;
+            item.ProductOfferId = offer?.ProductOfferId;
+            item.UnitPrice = offer?.NativePrice ?? product.ReferencePrice ?? 0m;
+            item.CurrencyCode = offer?.CurrencyCode ?? product.CurrencyCode;
         }
 
         cart.UpdatedAt = timeProvider.GetUtcNow();
@@ -126,8 +154,10 @@ public sealed class CommerceService(
             throw new InvalidOperationException("The cart is empty.");
         }
 
+        await RevalidateOffersAsync(cart.Items, cancellationToken).ConfigureAwait(false);
+
         var items = cart.Items
-            .Select(item => new OrderLine(item.ProductId, item.UnitPrice, item.Quantity, item.CurrencyCode))
+            .Select(item => new OrderLine(item.ProductId, item.UnitPrice, item.Quantity, item.CurrencyCode, item.ProductOfferId))
             .ToList();
 
         var currency = items.Select(item => item.CurrencyCode).Distinct().Single();
@@ -191,7 +221,7 @@ public sealed class CommerceService(
 
         var items = new List<OrderLine>
         {
-            new(listing.ProductId, listing.AskingPrice, 1, listing.CurrencyCode)
+            new(listing.ProductId, listing.AskingPrice, 1, listing.CurrencyCode, null)
         };
 
         return await CreateAndProcessOrderAsync(
@@ -250,7 +280,7 @@ public sealed class CommerceService(
                 await CreateOwnershipAsync(
                     order.OrderId,
                     userId,
-                    order.Items.Select(item => new OrderLine(item.ProductId, item.UnitPrice, item.Quantity, order.CurrencyCode)).ToList(),
+                    order.Items.Select(item => new OrderLine(item.ProductId, item.UnitPrice, item.Quantity, order.CurrencyCode, item.ProductOfferId)).ToList(),
                     now,
                     cancellationToken).ConfigureAwait(false);
             }
@@ -319,6 +349,7 @@ public sealed class CommerceService(
                     {
                         OrderId = order.OrderId,
                         ProductId = item.ProductId,
+                        ProductOfferId = item.ProductOfferId,
                         Quantity = item.Quantity,
                         UnitPrice = item.UnitPrice
                     });
@@ -397,6 +428,58 @@ public sealed class CommerceService(
             }
 
             throw;
+        }
+    }
+
+    private async Task RevalidateOffersAsync(
+        IEnumerable<CartItem> items,
+        CancellationToken cancellationToken)
+    {
+        var offerIds = items
+            .Where(item => item.ProductOfferId is not null)
+            .Select(item => item.ProductOfferId!.Value)
+            .Distinct()
+            .ToList();
+
+        if (offerIds.Count == 0)
+        {
+            return;
+        }
+
+        var offers = await context.ProductOffers
+            .AsNoTracking()
+            .Include(offer => offer.Supplier)
+            .Include(offer => offer.Product)
+            .Where(offer => offerIds.Contains(offer.ProductOfferId))
+            .ToDictionaryAsync(offer => offer.ProductOfferId, cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var item in items.Where(item => item.ProductOfferId is not null))
+        {
+            if (!offers.TryGetValue(item.ProductOfferId!.Value, out var offer))
+            {
+                throw new InvalidOperationException(
+                    "An offer in your cart is no longer recorded. Remove it and choose another offer.");
+            }
+
+            if (!offer.IsPurchasableInternally)
+            {
+                throw new InvalidOperationException(
+                    "An offer in your cart is supplied by an external retailer. Remove it and open the retailer's page.");
+            }
+
+            if (offer.AvailabilityCode != OfferAvailabilityCodes.Available)
+            {
+                throw new InvalidOperationException(
+                    $"The offer from {offer.Supplier?.DisplayName ?? "the supplier"} is no longer available. Remove it and choose another offer.");
+            }
+
+            if (offer.NativePrice != item.UnitPrice
+                || !string.Equals(offer.CurrencyCode, item.CurrencyCode, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"The offer price for {offer.Product?.Name ?? "an item in your cart"} changed from {item.UnitPrice:0.00} {item.CurrencyCode} to {offer.NativePrice:0.00} {offer.CurrencyCode}. Remove it and review the new price before confirming.");
+            }
         }
     }
 
@@ -490,12 +573,36 @@ public sealed class CommerceService(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var viewItems = orderItems.Select(item => new CommerceCartItem(
-            item.ProductId,
-            item.Product?.Name ?? "Product",
-            item.UnitPrice,
-            order.CurrencyCode,
-            item.Quantity)).ToList();
+        var offerIds = orderItems
+            .Where(item => item.ProductOfferId is not null)
+            .Select(item => item.ProductOfferId!.Value)
+            .Distinct()
+            .ToList();
+
+        var offers = offerIds.Count == 0
+            ? new Dictionary<Guid, ProductOffer>()
+            : await context.ProductOffers
+                .AsNoTracking()
+                .Include(offer => offer.Supplier)
+                .Where(offer => offerIds.Contains(offer.ProductOfferId))
+                .ToDictionaryAsync(offer => offer.ProductOfferId, cancellationToken)
+                .ConfigureAwait(false);
+
+        var viewItems = orderItems.Select(item =>
+        {
+            var offer = item.ProductOfferId is { } offerId && offers.TryGetValue(offerId, out var found)
+                ? found
+                : null;
+
+            return new CommerceCartItem(
+                item.ProductId,
+                item.Product?.Name ?? "Product",
+                item.UnitPrice,
+                order.CurrencyCode,
+                item.Quantity,
+                ProductOfferId: item.ProductOfferId,
+                SupplierName: offer?.Supplier?.DisplayName);
+        }).ToList();
 
         return new CheckoutResult(
             new CommerceOrder(
@@ -587,6 +694,8 @@ public sealed class CommerceService(
                 .ThenInclude(product => product.Images)
             .Include(item => item.Product!)
                 .ThenInclude(product => product.Category)
+            .Include(item => item.Offer!)
+                .ThenInclude(offer => offer.Supplier)
             .Where(item => item.CartId == cart.CartId)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -604,10 +713,12 @@ public sealed class CommerceService(
                 .Where(image => !image.IsIllustrative && !string.IsNullOrWhiteSpace(image.ImageUrl))
                 .OrderBy(image => image.DisplayOrder)
                 .Select(image => image.ImageUrl)
-                .FirstOrDefault())).ToList();
+                .FirstOrDefault(),
+            item.ProductOfferId,
+            item.Offer?.Supplier?.DisplayName)).ToList();
 
         return new CommerceCart(cart.CartId, viewItems, viewItems.Sum(item => item.UnitPrice * item.Quantity), currency);
     }
 
-    private sealed record OrderLine(Guid ProductId, decimal UnitPrice, int Quantity, string CurrencyCode);
+    private sealed record OrderLine(Guid ProductId, decimal UnitPrice, int Quantity, string CurrencyCode, Guid? ProductOfferId);
 }

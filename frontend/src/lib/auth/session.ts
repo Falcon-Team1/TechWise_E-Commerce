@@ -12,6 +12,12 @@
 export interface StoredSession {
   accessToken: string;
   expiresAtUtc: string;
+  /**
+   * Rotating refresh credential. It is stored in sessionStorage beside the access token and is
+   * revoked by the backend on sign-out or password reset; it is never used to decide authorization.
+   */
+  refreshToken?: string;
+  refreshTokenExpiresAtUtc?: string;
   user: {
     userId: string;
     email: string;
@@ -70,10 +76,18 @@ export function getSession(): StoredSession | null {
     }
 
     if (Date.parse(parsed.expiresAtUtc) <= Date.now()) {
-      window.sessionStorage.removeItem(STORAGE_KEY);
-      snapshotRaw = null;
-      snapshot = null;
-      return null;
+      // The access token is short-lived by design. Keep the session while a refresh credential is
+      // still valid so the next API call can rotate it; otherwise the tab must sign in again.
+      const refreshValid = typeof parsed.refreshToken === 'string'
+        && typeof parsed.refreshTokenExpiresAtUtc === 'string'
+        && Date.parse(parsed.refreshTokenExpiresAtUtc) > Date.now();
+
+      if (!refreshValid) {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+        snapshotRaw = null;
+        snapshot = null;
+        return null;
+      }
     }
 
     snapshot = parsed;
@@ -88,6 +102,10 @@ export function getSession(): StoredSession | null {
 
 export function getAccessToken(): string | null {
   return getSession()?.accessToken ?? null;
+}
+
+export function getRefreshToken(): string | null {
+  return getSession()?.refreshToken ?? null;
 }
 
 export function saveSession(session: StoredSession): void {

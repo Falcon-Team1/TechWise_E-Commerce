@@ -1,5 +1,3 @@
-// mohamed alaa eldein 
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -16,6 +14,8 @@ import {
   PageSection,
 } from '../components/ui';
 import { AuthGate } from '../features/techwise/components';
+import { ListingPhotosManager } from '../features/shop/ListingPhotosManager';
+import { formatBytes } from '../lib/format/bytes';
 import styles from '../features/techwise/techwise.module.css';
 import { useApiResource } from '../hooks/useApiResource';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -32,6 +32,18 @@ import {
   uploadEvidenceFile,
 } from '../lib/api/techwise';
 
+const evidenceTypes = [
+  { code: 'ItemPhoto', label: 'Item photographs' },
+  { code: 'SerialPhoto', label: 'Serial number photograph' },
+  { code: 'Receipt', label: 'Purchase receipt' },
+  { code: 'DevicePhoto', label: 'Device photograph (legacy)' },
+  { code: 'ExpiryOrBatch', label: 'Expiry date or batch code' },
+  { code: 'EditionOrFormat', label: 'Edition, ISBN, or format' },
+  { code: 'DiagnosticReport', label: 'Diagnostic report' },
+  { code: 'OwnershipDocument', label: 'Ownership document' },
+  { code: 'Other', label: 'Other evidence' },
+];
+
 export function SellPage() {
   useDocumentTitle('Sell');
   const { session } = useSession();
@@ -46,6 +58,8 @@ export function SellPage() {
   const [conditionStatement, setConditionStatement] = useState('');
   const [identifierType, setIdentifierType] = useState('Serial');
   const [identifierValue, setIdentifierValue] = useState('');
+  const [sealCondition, setSealCondition] = useState('NotApplicable');
+  const [evidenceType, setEvidenceType] = useState('ItemPhoto');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<'good' | 'warn' | 'error'>('warn');
@@ -87,13 +101,14 @@ export function SellPage() {
         conditionStatement: conditionStatement.trim() || undefined,
         identifierTypeCode: identifierValue.trim() ? identifierType : undefined,
         identifierValue: identifierValue.trim() || undefined,
+        sealConditionCode: sealCondition,
       });
       setTitle('');
       setPrice('');
       setDescription('');
       setConditionStatement('');
       setIdentifierValue('');
-      return `Draft created for ${listing.productName}. Add a receipt and a photograph, then submit it for eligibility review.`;
+      return `Draft created for ${listing.productName}. Add the evidence its category requires, then submit it for eligibility review.`;
     });
 
   return (
@@ -175,8 +190,16 @@ export function SellPage() {
                           ) : null}
                           {listing.statusCode === 'Draft' || listing.statusCode === 'Submitted' || listing.statusCode === 'InReview' ? (
                             <>
+                              <label className={styles.field} style={{ minWidth: 200 }}>
+                                Evidence type
+                                <select value={evidenceType} onChange={(event) => setEvidenceType(event.target.value)}>
+                                  {evidenceTypes.map((type) => (
+                                    <option key={type.code} value={type.code}>{type.label}</option>
+                                  ))}
+                                </select>
+                              </label>
                               <label className={styles.field} style={{ minWidth: 220 }}>
-                                Purchase evidence (PDF, PNG, JPEG · max 5 MB)
+                                Evidence file (PDF, PNG, JPEG · max 5 MB)
                                 <input
                                   type="file"
                                   accept="application/pdf,image/png,image/jpeg"
@@ -187,27 +210,11 @@ export function SellPage() {
 
                                     if (file) {
                                       void act(async () => {
-                                        await uploadEvidenceFile(listing.resaleListingId, file, 'Receipt');
-                                        return `Uploaded ${file.name}. A reviewer must assess it before eligibility can pass.`;
-                                      });
-                                    }
-                                  }}
-                                />
-                              </label>
-                              <label className={styles.field} style={{ minWidth: 220 }}>
-                                Asset photograph (PNG, JPEG · max 5 MB)
-                                <input
-                                  type="file"
-                                  accept="image/png,image/jpeg"
-                                  disabled={busy}
-                                  onChange={(event) => {
-                                    const file = event.target.files?.[0];
-                                    event.target.value = '';
-
-                                    if (file) {
-                                      void act(async () => {
-                                        await uploadEvidenceFile(listing.resaleListingId, file, 'DevicePhoto');
-                                        return `Uploaded ${file.name} as listing evidence. It is not a platform assessment.`;
+                                        const evidence = await uploadEvidenceFile(listing.resaleListingId, file, evidenceType);
+                                        const sizes = evidence.storedSizeBytes && evidence.originalSizeBytes
+                                          ? ` Stored ${formatBytes(evidence.originalSizeBytes)} → ${formatBytes(evidence.storedSizeBytes)}.`
+                                          : '';
+                                        return `Uploaded ${file.name} as ${readableLabel(evidenceType)}.${sizes} A reviewer must assess it before eligibility can pass.`;
                                       });
                                     }
                                   }}
@@ -217,6 +224,10 @@ export function SellPage() {
                           ) : null}
                           <Link className="text-link" to={`/market/${listing.resaleListingId}`}>Open listing</Link>
                         </div>
+                        <ListingPhotosManager
+                          listingId={listing.resaleListingId}
+                          statusCode={listing.statusCode}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -244,7 +255,11 @@ export function SellPage() {
                 <div className={styles.stack}>
                   <label className={styles.field}>
                     Asset
-                    <select value={assetId} onChange={(event) => setAssetId(event.target.value)}>
+                    <select
+                      value={assetId}
+                      aria-label="Asset"
+                      onChange={(event) => setAssetId(event.target.value)}
+                    >
                       <option value="">Select an asset…</option>
                       {assets.data?.map((asset) => (
                         <option key={asset.productAssetId} value={asset.productAssetId}>
@@ -301,6 +316,18 @@ export function SellPage() {
                     />
                   </label>
                   <label className={styles.field}>
+                    Item seal condition
+                    <select value={sealCondition} onChange={(event) => setSealCondition(event.target.value)}>
+                      <option value="NotApplicable">Not applicable (durable goods)</option>
+                      <option value="Unopened">Unopened / sealed</option>
+                      <option value="Opened">Opened / used</option>
+                    </select>
+                  </label>
+                  <p className="text-xs dim">
+                    Consumption-sensitive categories (for example beauty) only accept sealed, unopened items. The
+                    server refuses anything else instead of reclassifying it.
+                  </p>
+                  <label className={styles.field}>
                     Product identifier type
                     <select value={identifierType} onChange={(event) => setIdentifierType(event.target.value)}>
                       <option value="Serial">Serial number</option>
@@ -353,9 +380,10 @@ export function SellPage() {
       <PageSection tight>
         <Container>
           <p className="text-xs dim">
-            Evidence files are validated by content signature (PDF, PNG, JPEG), hashed, and stored outside the database
-            behind a provider-neutral storage abstraction. The development build stores them locally; the file is never
-            served from a public path, and production object storage remains a deployment choice.
+            Evidence files are validated by content signature (PDF, PNG, JPEG), hashed, and stored as
+            compressed bytes in the local demo database. Photographs are decoded and re-encoded as JPEG,
+            which removes EXIF/GPS metadata; the original and stored sizes are both recorded. Public
+            listing photos are selected separately and become visible only when the listing is live.
           </p>
         </Container>
       </PageSection>

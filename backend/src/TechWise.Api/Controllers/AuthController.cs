@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.RateLimiting;
 using TechWise.Api.Configuration;
 using TechWise.Api.ErrorHandling;
@@ -110,6 +111,119 @@ public sealed class AuthController(
                 detail: "The account no longer exists.",
                 code: "account_not_found"))
             : Ok(user);
+    }
+
+    /// <summary>
+    /// Rotates a refresh token. A reused or expired token is rejected with a generic 401; reuse also
+    /// revokes every live session for the account.
+    /// </summary>
+    [HttpPost("refresh")]
+    [ProducesResponseType<AuthToken>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<AuthToken>> Refresh(
+        [FromBody] RefreshTokenRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var result = await identityService.RefreshAsync(request?.RefreshToken, cancellationToken);
+
+        return result.Failure switch
+        {
+            AuthFailureKind.None => Ok(result.Token),
+            AuthFailureKind.ValidationFailed => ApiValidation.ValidationProblem(HttpContext, ToValidation(result)),
+            AuthFailureKind.InvalidSessionToken => Unauthorized(ApiProblemFactory.Create(
+                HttpContext,
+                StatusCodes.Status401Unauthorized,
+                detail: result.Message,
+                code: "invalid_session")),
+            _ => BadRequest(ApiProblemFactory.Create(
+                HttpContext,
+                StatusCodes.Status400BadRequest,
+                detail: result.Message))
+        };
+    }
+
+    /// <summary>Revokes the presented refresh session. Always acknowledged; an unknown token is a no-op.</summary>
+    [HttpPost("logout")]
+    [RequireAccess]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Logout(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] LogoutRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var userId = currentUserAccessor.GetUserId();
+
+        if (userId is null)
+        {
+            return Unauthorized(ApiProblemFactory.Create(
+                HttpContext,
+                StatusCodes.Status401Unauthorized,
+                detail: "Authentication is required to perform this operation."));
+        }
+
+        await identityService.LogoutAsync(userId.Value, request?.RefreshToken, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Starts password recovery. The same 202 body is returned whether or not the address belongs to
+    /// an account, and whether or not delivery succeeded.
+    /// </summary>
+    [HttpPost("password-reset/request")]
+    [ProducesResponseType<PasswordResetAccepted>(StatusCodes.Status202Accepted)]
+    public async Task<ActionResult<PasswordResetAccepted>> RequestPasswordReset(
+        [FromBody] PasswordResetRequest? request,
+        CancellationToken cancellationToken)
+    {
+        await identityService.RequestPasswordResetAsync(request?.Email, cancellationToken);
+
+        return Accepted(new PasswordResetAccepted(
+            "accepted",
+            "If an account exists for that address, a password reset link has been sent."));
+    }
+
+    /// <summary>Reports whether a reset link is still usable, without consuming it.</summary>
+    [HttpPost("password-reset/validate")]
+    [ProducesResponseType<PasswordResetTokenStatus>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PasswordResetTokenStatus>> ValidatePasswordReset(
+        [FromBody] PasswordResetTokenRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var status = await identityService.ValidatePasswordResetAsync(request?.Token, cancellationToken);
+        return Ok(status);
+    }
+
+    /// <summary>
+    /// Consumes a reset link and replaces the password. Success revokes every refresh session for the
+    /// account; the link itself can never be used twice.
+    /// </summary>
+    [HttpPost("password-reset/complete")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CompletePasswordReset(
+        [FromBody] PasswordResetCompleteRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var result = await identityService.ResetPasswordAsync(
+            request?.Token,
+            request?.NewPassword,
+            cancellationToken);
+
+        return result.Failure switch
+        {
+            AuthFailureKind.None => NoContent(),
+            AuthFailureKind.ValidationFailed => ApiValidation.ValidationProblem(HttpContext, ToValidation(result)),
+            AuthFailureKind.InvalidResetToken => BadRequest(ApiProblemFactory.Create(
+                HttpContext,
+                StatusCodes.Status400BadRequest,
+                detail: result.Message,
+                code: "password_reset_token_invalid")),
+            _ => BadRequest(ApiProblemFactory.Create(
+                HttpContext,
+                StatusCodes.Status400BadRequest,
+                detail: result.Message))
+        };
     }
 
     private static ValidationResult ToValidation(AuthResult result)

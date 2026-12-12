@@ -58,10 +58,36 @@ public class EvidenceItem
     /// provider is configured in this phase, so this records the declared reference only.
     /// </summary>
     public string StorageReference { get; set; } = string.Empty;
+
+    /// <summary>Bytes as they arrived. Lets a reviewer compare the stored size with the original.</summary>
+    public long? OriginalSizeBytes { get; set; }
     public string? Sha256 { get; set; }
     public DateTimeOffset UploadedAt { get; set; }
 
     public EvidenceSubmission? EvidenceSubmission { get; set; }
+}
+
+/// <summary>
+/// File bytes stored inside the local demo database. Metadata stays on
+/// <see cref="EvidenceItem"/> so listing queries never load the binary payload.
+/// </summary>
+public class EvidenceBlob
+{
+    public Guid EvidenceBlobId { get; set; } = Guid.CreateVersion7();
+
+    /// <summary>Opaque <c>db://evidence/{id}</c> reference recorded on the evidence item.</summary>
+    public string StorageReference { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+
+    /// <summary>Bytes received from the client, before the server re-encoded an image.</summary>
+    public long OriginalSizeBytes { get; set; }
+
+    /// <summary>Bytes actually stored.</summary>
+    public long SizeBytes { get; set; }
+    public string Sha256 { get; set; } = string.Empty;
+    public byte[] Content { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /// <summary>RL-22 EvidenceAssessment — platform assessment. Separate from submission and condition.</summary>

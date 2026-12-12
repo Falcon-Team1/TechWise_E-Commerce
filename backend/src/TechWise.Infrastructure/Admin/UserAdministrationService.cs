@@ -51,6 +51,31 @@ public sealed class UserAdministrationService(TechWiseDbContext context, TimePro
         return views;
     }
 
+    public async Task<IReadOnlyList<AdminRoleChangeAuditEntry>> ListRoleChangesAsync(
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var size = Math.Clamp(take, 1, 200);
+
+        var records = await context.AuditRecords
+            .AsNoTracking()
+            .Where(record => record.Action == "admin.role.grant" || record.Action == "admin.role.revoke")
+            .OrderByDescending(record => record.EventAt)
+            .Take(size)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return records
+            .Select(record => new AdminRoleChangeAuditEntry(
+                record.Action,
+                record.ActorUserId?.ToString(),
+                record.TargetId ?? string.Empty,
+                record.Outcome,
+                record.EventAt,
+                record.MetadataJson))
+            .ToArray();
+    }
+
     public async Task<RoleChangeResult> GrantRoleAsync(
         Guid actorUserId,
         Guid targetUserId,

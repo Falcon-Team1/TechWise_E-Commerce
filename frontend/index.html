@@ -8,6 +8,22 @@
       content="TechWise — Smart E-Commerce & Product Intelligence Platform. Product discovery, compatibility, decision support and verified second-life ownership."
     />
     <meta name="theme-color" content="#f7f7f8" />
+    <script>
+      // Resolve the theme before first paint so a dark-mode shopper never sees a white flash.
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('techwise.theme');
+          var mode = stored === 'light' || stored === 'dark' ? stored : 'system';
+          var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0b0b0c' : '#f7f7f8');
+        } catch (error) {
+          // Storage can be unavailable; the light theme remains a safe default.
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>TechWise — Smart E-Commerce &amp; Product Intelligence</title>
   </head>

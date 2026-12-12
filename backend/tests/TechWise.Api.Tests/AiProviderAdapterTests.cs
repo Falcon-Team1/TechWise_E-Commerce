@@ -3,15 +3,13 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using TechWise.Application.Abstractions.Ai;
-using TechWise.Application.Catalog;
-using TechWise.Application.Search;
 using TechWise.Infrastructure.Ai;
 
 namespace TechWise.Api.Tests;
 
 /// <summary>
 /// The provider adapter is exercised with a fake transport: request headers and JSON, response
-/// parsing, retry on transient provider errors, and safe behaviour for rejected credentials or a
+/// content, retry on transient provider errors, and safe behaviour for rejected credentials or a
 /// malformed body. No external network call and no real key are involved.
 /// </summary>
 public sealed class AiProviderAdapterTests
@@ -91,43 +89,38 @@ public sealed class AiProviderAdapterTests
         };
 
     [Fact]
-    public async Task Sends_bearer_request_and_parses_structured_requirements()
+    public async Task Sends_bearer_request_and_returns_the_model_content()
     {
-        var handler = new RecordingHandler((_, _) => Json(
-            """{"requirements":{"category":"laptops","minRamGb":16},"interpretedTerms":["programming"],"confidence":0.8,"providerLabel":"test"}"""));
+        var handler = new RecordingHandler((_, _) => Json("""{"answer":"grounded"}"""));
 
-        var suggestion = await Create(handler).SuggestRequirementsAsync("laptop for programming");
+        var content = await Create(handler).CompleteAsync("system prompt", "user prompt");
 
-        Assert.NotNull(suggestion);
-        Assert.Equal("laptops", suggestion!.Requirements!.CategoryCode);
-        Assert.Equal(16m, suggestion.Requirements.MinRamGb);
+        Assert.Equal("""{"answer":"grounded"}""", content);
         Assert.Equal(1, handler.Calls);
         Assert.Equal("Bearer test-key-never-real", handler.Authorization);
         Assert.Equal("https://ai.example/v1/chat/completions", handler.RequestUri!.ToString());
         Assert.Contains("\"model\":\"test-model\"", handler.Body);
-        Assert.Contains("Return JSON only", handler.Body);
+        Assert.Contains("\"max_tokens\"", handler.Body);
+        Assert.DoesNotContain("test-key-never-real", handler.Body);
     }
 
     [Fact]
-    public async Task OpenRouter_uses_default_endpoint_model_and_bearer_header_without_leaking_key()
+    public async Task OpenRouter_uses_default_endpoint_model_bearer_header_and_reasoning_cap()
     {
-        var handler = new RecordingHandler((_, _) => Json(
-            """{"requirements":{"category":"laptops","minRamGb":16,"maxWeightKg":1.6},"interpretedTerms":["portable","programming"],"confidence":0.9,"providerLabel":"model-supplied-label"}"""));
+        var handler = new RecordingHandler((_, _) => Json("""{"ok":true}"""));
 
         var service = CreateOpenRouter(handler);
-        var suggestion = await service.SuggestRequirementsAsync("portable laptop for programming");
+        var content = await service.CompleteAsync("system prompt", "user prompt", maxTokens: 2500);
 
         Assert.True(service.IsConfigured);
-        Assert.Equal(TimeSpan.FromSeconds(30), service.Timeout);
         Assert.Equal("https://openrouter.ai/api/v1/chat/completions", handler.RequestUri!.ToString());
         Assert.Equal("Bearer test-key-never-real", handler.Authorization);
         Assert.Equal("TechWise", handler.XTitle);
         Assert.Contains("\"model\":\"nvidia/nemotron-3.5-lightning:free\"", handler.Body);
+        Assert.Contains("\"reasoning\"", handler.Body);
+        Assert.Contains("\"max_tokens\":2500", handler.Body);
         Assert.DoesNotContain("test-key-never-real", handler.Body);
-        Assert.NotNull(suggestion);
-        Assert.Equal(16m, suggestion!.Requirements!.MinRamGb);
-        Assert.Equal(1.6m, suggestion.Requirements.MaxWeightKg);
-        Assert.Equal("openrouter", suggestion.ProviderLabel);
+        Assert.Equal("""{"ok":true}""", content);
     }
 
     [Fact]
@@ -135,11 +128,11 @@ public sealed class AiProviderAdapterTests
     {
         var handler = new RecordingHandler((_, call) => call == 1
             ? new HttpResponseMessage(HttpStatusCode.TooManyRequests)
-            : Json("""{"requirements":{"category":"laptops"},"interpretedTerms":["laptop"],"confidence":0.7}"""));
+            : Json("ok"));
 
-        var suggestion = await Create(handler).SuggestRequirementsAsync("laptop");
+        var content = await Create(handler).CompleteAsync("system", "user");
 
-        Assert.NotNull(suggestion);
+        Assert.Equal("ok", content);
         Assert.Equal(2, handler.Calls);
     }
 
@@ -148,21 +141,8 @@ public sealed class AiProviderAdapterTests
     {
         var handler = new RecordingHandler((_, _) => new HttpResponseMessage(HttpStatusCode.Unauthorized));
 
-        var suggestion = await Create(handler).SuggestRequirementsAsync("laptop");
-
-        Assert.Null(suggestion);
+        Assert.Null(await Create(handler).CompleteAsync("system", "user"));
         Assert.Equal(1, handler.Calls);
-    }
-
-    [Fact]
-    public async Task Unparseable_provider_output_returns_null()
-    {
-        var handler = new RecordingHandler((_, _) => Json("this is not json"));
-
-        Assert.Null(await Create(handler).SuggestRequirementsAsync("laptop"));
-
-        // Explanations are free text, so a non-JSON provider answer is still a valid explanation.
-        Assert.Equal("this is not json", await Create(handler).ExplainDecisionAsync("Nexus scored 0.8"));
     }
 
     [Fact]
@@ -173,15 +153,24 @@ public sealed class AiProviderAdapterTests
             Content = new StringContent("""{"choices":[]}""", Encoding.UTF8, "application/json")
         });
 
-        Assert.Null(await Create(handler).SuggestRequirementsAsync("laptop"));
+        Assert.Null(await Create(handler).CompleteAsync("system", "user"));
     }
 
     [Fact]
-    public async Task Gives_up_after_three_server_errors_and_returns_deterministic_fallback_signal()
+    public async Task Empty_prompt_is_rejected_without_calling_the_provider()
+    {
+        var handler = new RecordingHandler((_, _) => Json("unused"));
+
+        Assert.Null(await Create(handler).CompleteAsync("system", "   "));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    public async Task Gives_up_after_three_server_errors_and_returns_null()
     {
         var handler = new RecordingHandler((_, _) => new HttpResponseMessage(HttpStatusCode.BadGateway));
 
-        Assert.Null(await CreateOpenRouter(handler).SuggestRequirementsAsync("laptop"));
+        Assert.Null(await CreateOpenRouter(handler).CompleteAsync("system", "user"));
         Assert.Equal(3, handler.Calls);
     }
 
@@ -190,27 +179,7 @@ public sealed class AiProviderAdapterTests
     {
         var handler = new RecordingHandler((_, _) => throw new TaskCanceledException("simulated provider timeout"));
 
-        Assert.Null(await CreateOpenRouter(handler).SuggestRequirementsAsync("laptop"));
-    }
-
-    [Fact]
-    public void Validator_normalises_a_singular_model_category_to_the_catalogue_code()
-    {
-        var suggestion = new TechWise.Application.Search.AiRequirementSuggestion(
-            new StructuredRequirements { CategoryCode = "laptop" },
-            ["portable"],
-            0.8,
-            "openrouter");
-
-        var validated = AiInterpretation.Validate(
-            suggestion,
-            knownBrands: ["Nexus"],
-            out var rejection,
-            knownCategories: ["laptops", "tablets"]);
-
-        Assert.Null(rejection);
-        Assert.NotNull(validated);
-        Assert.Equal("laptops", validated!.CategoryCode);
+        Assert.Null(await CreateOpenRouter(handler).CompleteAsync("system", "user"));
     }
 
     [Fact]

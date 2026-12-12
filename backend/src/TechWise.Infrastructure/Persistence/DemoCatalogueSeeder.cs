@@ -252,6 +252,7 @@ public static partial class DemoCatalogueSeeder
                 FactName = attributeCode,
                 NumericValue = numeric,
                 TextValue = text,
+                NormalizedValue = AttributeValueNormalizer.ForFact(text, null),
                 ProducerTypeCode = ProducerTypeCodes.Unknown,
                 PrimarySource = source,
                 ConfidenceLevelCode = ConfidenceLevelCodes.Unknown,

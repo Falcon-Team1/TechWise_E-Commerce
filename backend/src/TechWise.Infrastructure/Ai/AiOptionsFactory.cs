@@ -42,6 +42,10 @@ public static class AiOptionsFactory
             Environment.GetEnvironmentVariable("AI_MAX_PROMPT_CHARS"),
             section?["MaxPromptChars"]);
 
+        var reasoningRaw = FirstNonEmpty(
+            Environment.GetEnvironmentVariable("AI_REASONING_MAX_TOKENS"),
+            section?["ReasoningMaxTokens"]);
+
         return new AiOptions
         {
             Provider = provider,
@@ -50,7 +54,8 @@ public static class AiOptionsFactory
             BaseUrl = baseUrl,
             ApiVersion = apiVersion,
             TimeoutSeconds = int.TryParse(timeoutRaw, out var timeout) && timeout > 0 ? timeout : 10,
-            MaxPromptChars = int.TryParse(maxPromptRaw, out var maxPrompt) && maxPrompt > 0 ? maxPrompt : 4000
+            MaxPromptChars = int.TryParse(maxPromptRaw, out var maxPrompt) && maxPrompt > 0 ? maxPrompt : 20_000,
+            ReasoningMaxTokens = int.TryParse(reasoningRaw, out var reasoning) && reasoning > 0 ? reasoning : 700
         };
     }
 

@@ -1,30 +1,50 @@
-import { Fragment } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
+import type { ComponentType } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
-import { AssetPage } from '../pages/AssetPage';
-import { ComparePage } from '../pages/ComparePage';
-import { CompatibilityPage } from '../pages/CompatibilityPage';
-import { CartPage } from '../pages/CartPage';
-import { CreditsPage } from '../pages/CreditsPage';
-import { ReviewCasePage } from '../pages/ReviewCasePage';
-import { ReviewerQueuePage } from '../pages/ReviewerQueuePage';
-import { DesignSystemPage } from '../pages/DesignSystemPage';
-import { DiagnosticsPage } from '../pages/DiagnosticsPage';
-import { HardwarePage } from '../pages/HardwarePage';
-import { HomePage } from '../pages/HomePage';
-import { LandingPage } from '../pages/LandingPage';
-import { ListingPage } from '../pages/ListingPage';
-import { MarketPage } from '../pages/MarketPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
-import { OnboardingPage } from '../pages/OnboardingPage';
-import { OrdersPage } from '../pages/OrdersPage';
-import { OwnPage } from '../pages/OwnPage';
-import { ProductPage } from '../pages/ProductPage';
-import { ProductTruthPage } from '../pages/ProductTruthPage';
-import { SearchPage } from '../pages/SearchPage';
-import { SellPage } from '../pages/SellPage';
-import { SignInPage } from '../pages/SignInPage';
 import { internalRoutes, productRoutes, type AppRoute } from './catalog';
+
+// Route components are loaded on demand so the initial bundle stays small. Each page becomes its
+// own chunk; the shell and router stay in the entry chunk.
+const page = <T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) =>
+  lazy(async () => {
+    const module = await loader();
+    return { default: module[name] as ComponentType };
+  });
+
+const AccountPage = page(() => import('../pages/AccountPage'), 'AccountPage');
+const AdminPage = page(() => import('../pages/AdminPage'), 'AdminPage');
+const AssetPage = page(() => import('../pages/AssetPage'), 'AssetPage');
+const ComparePage = page(() => import('../pages/ComparePage'), 'ComparePage');
+const CompatibilityPage = page(() => import('../pages/CompatibilityPage'), 'CompatibilityPage');
+const CartPage = page(() => import('../pages/CartPage'), 'CartPage');
+const CreditsPage = page(() => import('../pages/CreditsPage'), 'CreditsPage');
+const ReviewCasePage = page(() => import('../pages/ReviewCasePage'), 'ReviewCasePage');
+const ReviewerQueuePage = page(() => import('../pages/ReviewerQueuePage'), 'ReviewerQueuePage');
+const ForgotPasswordPage = page(() => import('../pages/ForgotPasswordPage'), 'ForgotPasswordPage');
+const HardwarePage = page(() => import('../pages/HardwarePage'), 'HardwarePage');
+const HomePage = page(() => import('../pages/HomePage'), 'HomePage');
+const LandingPage = page(() => import('../pages/LandingPage'), 'LandingPage');
+const ListingPage = page(() => import('../pages/ListingPage'), 'ListingPage');
+const MarketPage = page(() => import('../pages/MarketPage'), 'MarketPage');
+const NotFoundPage = page(() => import('../pages/NotFoundPage'), 'NotFoundPage');
+const OrdersPage = page(() => import('../pages/OrdersPage'), 'OrdersPage');
+const OwnPage = page(() => import('../pages/OwnPage'), 'OwnPage');
+const ProductPage = page(() => import('../pages/ProductPage'), 'ProductPage');
+const ProductTruthPage = page(() => import('../pages/ProductTruthPage'), 'ProductTruthPage');
+const ResetPasswordPage = page(() => import('../pages/ResetPasswordPage'), 'ResetPasswordPage');
+const SearchPage = page(() => import('../pages/SearchPage'), 'SearchPage');
+const SellPage = page(() => import('../pages/SellPage'), 'SellPage');
+const SignInPage = page(() => import('../pages/SignInPage'), 'SignInPage');
+
+// Development-only surfaces never enter a production bundle: the import.meta.env.DEV branch is
+// statically false in `vite build`, so the dynamic import is dropped.
+const DesignSystemPage = import.meta.env.DEV
+  ? page(() => import('../pages/DesignSystemPage'), 'DesignSystemPage')
+  : null;
+const DiagnosticsPage = import.meta.env.DEV
+  ? page(() => import('../pages/DiagnosticsPage'), 'DiagnosticsPage')
+  : null;
 
 /** Resolves a route parameter, then redirects. Used only for legacy deep links. */
 function ParamRedirect({ build }: { build: (params: Record<string, string | undefined>) => string }) {
@@ -36,9 +56,10 @@ function elementFor(route: AppRoute) {
   switch (route.id) {
     case 'splash':
       // Legacy deep links enter at the public landing page; there is no splash handoff.
-      return <Navigate to="/landing" replace />;
+      return <Navigate to="/" replace />;
     case 'onboarding':
-      return <Navigate to="/onboarding" replace />;
+      // Onboarding was retired. An old bookmark lands on the finished public entry page.
+      return <Navigate to="/" replace />;
     case 'landing':
       return <LandingPage />;
     case 'home':
@@ -46,9 +67,9 @@ function elementFor(route: AppRoute) {
     case 'not-found':
       return <NotFoundPage />;
     case 'design-system':
-      return import.meta.env.DEV ? <DesignSystemPage /> : <Navigate to="/home" replace />;
+      return import.meta.env.DEV && DesignSystemPage ? <DesignSystemPage /> : <Navigate to="/home" replace />;
     case 'diagnostics':
-      return import.meta.env.DEV ? <DiagnosticsPage /> : <Navigate to="/home" replace />;
+      return import.meta.env.DEV && DiagnosticsPage ? <DiagnosticsPage /> : <Navigate to="/home" replace />;
     case 'search':
     case 'search-results':
       return <SearchPage />;
@@ -69,11 +90,13 @@ function elementFor(route: AppRoute) {
     case 'sign-in':
       return <SignInPage />;
     case 'forgot-password':
+      return <ForgotPasswordPage />;
     case 'verify-code':
+      // Recovery is an emailed link, not an OTP. Sending an OTP deep link here would be a lie.
+      return <Navigate to="/forgot-password" replace />;
     case 'set-password':
+      return <ResetPasswordPage />;
     case 'auth-success':
-      // There is no server-side password-reset flow. Sending these legacy links to the sign-in
-      // form is honest; rendering a reset form that cannot reset anything is not.
       return <Navigate to="/sign-in" replace />;
     case 'assistant':
     case 'recommendations':
@@ -141,17 +164,23 @@ export function AppRoutes() {
   );
 
   return (
-    <Routes>
+    <Suspense fallback={<div role="status" aria-live="polite" style={{ padding: '3rem', textAlign: 'center' }}>Loading page…</div>}>
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/landing" element={<LandingPage />} />
-      <Route path="/splash" element={<Navigate to="/landing" replace />} />
-      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route path="/splash" element={<Navigate to="/" replace />} />
+      <Route path="/onboarding" element={<Navigate to="/" replace />} />
 
       <Route element={<AppShell />}>
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CartPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/credits" element={<CreditsPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        {/* The reset email links to /reset-password; /set-password stays as the legacy alias. */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {shellRoutes.map((route) => (
           <Fragment key={route.id}>
@@ -173,6 +202,7 @@ export function AppRoutes() {
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

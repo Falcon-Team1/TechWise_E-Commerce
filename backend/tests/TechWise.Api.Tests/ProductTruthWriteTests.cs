@@ -44,7 +44,7 @@ public sealed class ProductTruthWriteTests(SqlServerFixture fixture)
     private async Task<Guid> FirstProductIdAsync()
     {
         using var document = JsonDocument.Parse(
-            await fixture.Client.GetStringAsync("/api/v1/catalog/products?page=1&pageSize=1"));
+            await fixture.Client.GetStringAsync("/api/v1/catalog/products?category=laptops&page=1&pageSize=1"));
 
         return Guid.Parse(document.RootElement
             .GetProperty("items")[0]

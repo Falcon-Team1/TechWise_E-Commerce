@@ -212,6 +212,9 @@ export function CartPage() {
                           <span className={styles.cartUnit}>
                             {formatMoney(item.unitPrice, item.currencyCode)} each
                           </span>
+                          {item.supplierName ? (
+                            <span className={styles.cartUnit}>Sold by {item.supplierName}</span>
+                          ) : null}
                         </div>
 
                         <div className={styles.cartControls}>

@@ -37,8 +37,8 @@
   width: 30px;
   height: 30px;
   border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--on-dark);
+  background: transparent;
+  color: var(--accent);
   font-size: 0.85rem;
 }
 
@@ -69,6 +69,12 @@
 
 .nav a:hover {
   color: var(--ink);
+}
+
+/* The call to action keeps the primary button's white label; .nav a would otherwise win on
+   specificity and paint dark ink on the dark button. */
+.nav .navCta {
+  color: #fff;
 }
 
 /* ------------------------------------------------------------------- hero */
@@ -126,17 +132,17 @@
   max-width: 640px;
   margin-top: 28px;
   padding: 8px 8px 8px 16px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-1);
-  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+  transition: box-shadow var(--duration) var(--ease), background var(--duration) var(--ease);
 }
 
 .searchForm:focus-within {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+  border: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent), var(--shadow-2);
 }
 
 .searchInput {
@@ -661,13 +667,14 @@
 }
 
 @media (max-width: 860px) {
-  .nav {
-    gap: 14px;
+  .headerInner {
+    gap: 12px;
+    min-height: 64px;
   }
 
-  .nav a:nth-child(2),
-  .nav a:nth-child(3) {
-    display: none;
+  .nav {
+    gap: 12px;
+    font-size: 0.78rem;
   }
 
   .lifecycle {
@@ -676,8 +683,25 @@
 }
 
 @media (max-width: 620px) {
-  .nav a:last-of-type {
+  .headerInner {
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 0.94rem;
+  }
+
+  .brandWords small {
     display: none;
+  }
+
+  .nav {
+    gap: 10px;
+    font-size: 0.75rem;
+  }
+
+  .nav .navCta {
+    padding-inline: 12px;
   }
 
   .title {
@@ -730,4 +754,11 @@
   .card {
     transition: none;
   }
+}
+
+.heroShieldRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }

@@ -9,9 +9,10 @@ using TechWise.Domain.Access;
 namespace TechWise.Api.Controllers;
 
 /// <summary>
-/// Evidence file transfer. Bytes are stored outside the database behind <see cref="IEvidenceStorage"/>.
-/// Access is decided by the backend from listing ownership or the reviewer role; the browser never
-/// receives a filesystem path.
+/// Evidence file transfer. Bytes are stored in the local demo database behind
+/// <see cref="IEvidenceStorage"/>; the metadata row records the storage reference, hash, and the
+/// original and stored sizes. Access is decided by the backend from listing ownership or the
+/// reviewer role; the browser never receives a storage path.
 /// </summary>
 [ApiController]
 [Route("api/v1/marketplace/listings/{listingId:guid}/evidence")]
@@ -80,7 +81,8 @@ public sealed class EvidenceController(
                 stored.SizeBytes,
                 stored.StorageReference,
                 note,
-                stored.Sha256),
+                stored.Sha256,
+                stored.OriginalSizeBytes),
             cancellationToken);
 
         if (evidence is null)

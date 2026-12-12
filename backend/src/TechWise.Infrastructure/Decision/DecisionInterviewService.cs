@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -12,19 +13,23 @@ namespace TechWise.Infrastructure.Decision;
 /// <summary>
 /// Guided decision assistance used inside the Compare experience.
 /// <para>
-/// The interview is built from a category-aware question catalogue and every answer is mapped to a
-/// structured preference. Scores always come from <see cref="IDecisionService"/>, never from the
-/// provider. The provider may reword questions and explain the finished result; its output is
-/// validated and discarded on any mismatch (implementation/06_AI_BOUNDARIES.md).
+/// The interview is built from the recorded differences between the selected candidates: the model
+/// analyses those specifications and writes the questions, while the deterministic category
+/// interview remains the fallback. Scores always come from <see cref="IDecisionService"/>, never
+/// from the provider, and the model's final recommendation is validated against the candidate facts
+/// before it replaces the deterministic summary (implementation/06_AI_BOUNDARIES.md).
 /// </para>
 /// </summary>
 public sealed partial class DecisionInterviewService(
     TechWiseDbContext context,
     IDecisionService decision,
     IAiInterpretationService ai,
+    IAiComparisonAdvisor advisor,
     ILogger<DecisionInterviewService> logger) : IDecisionInterviewService
 {
     private const string AiGenerated = "ai-assisted+deterministic-engine";
+    private const string AiQuestions = "ai-assisted+spec-grounded";
+    private const string AiRecommendation = "ai-assisted+llm-recommendation";
     private const string Deterministic = "deterministic-engine";
 
     private static readonly Dictionary<string, decimal> BaseWeights = new(StringComparer.Ordinal)
@@ -50,10 +55,47 @@ public sealed partial class DecisionInterviewService(
             ?? candidates.Select(candidate => candidate.CategoryCode).FirstOrDefault()
             ?? "general";
 
-        var questions = BuildQuestions(categoryCode);
+        IReadOnlyList<InterviewQuestion> questions = BuildQuestions(categoryCode);
         var generatedBy = Deterministic;
+        var specs = ToSpecs(candidates);
 
-        if (ai.IsConfigured && questions.Count > 0)
+        // Primary path: let the model analyse the recorded differences and write the interview.
+        if (advisor.IsConfigured && specs.Count >= 2)
+        {
+            // A free/quantized model occasionally returns an unusable interview. One retry is worth
+            // the extra call, but a slow failed attempt is not repeated so the shopper is never left
+            // waiting twice for the same failure.
+            const int maxAttempts = 2;
+            var attemptTimer = Stopwatch.StartNew();
+
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                attemptTimer.Restart();
+
+                var generated = await TryGenerateQuestionsAsync(categoryCode, specs, cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (generated is { Count: > 0 })
+                {
+                    questions = generated;
+                    generatedBy = AiQuestions;
+                    break;
+                }
+
+                if (attempt >= maxAttempts || attemptTimer.Elapsed >= TimeSpan.FromSeconds(20))
+                {
+                    break;
+                }
+
+                logger.LogDebug(
+                    "AI question generation attempt {Attempt} produced no usable interview; retrying once.",
+                    attempt);
+            }
+        }
+
+        // Secondary path: if grounded question generation failed, keep the deterministic questions
+        // but still let the provider improve their wording.
+        if (generatedBy == Deterministic && ai.IsConfigured && questions.Count > 0)
         {
             var reworded = await TryRewordQuestionsAsync(categoryCode, questions, candidates, cancellationToken)
                 .ConfigureAwait(false);
@@ -109,10 +151,44 @@ public sealed partial class DecisionInterviewService(
         }
 
         var outcome = await decision.EvaluateAsync(
-            new DecisionEvaluateRequest(candidateIds, weights, budget, IntentText: DescribeAnswers(answers)),
+            new DecisionEvaluateRequest(candidateIds, weights, budget, IntentText: DescribeAnswers(answers), CandidateAssetIds: request.CandidateAssetIds),
             userId,
             cancellationToken).ConfigureAwait(false);
 
+        // Primary path: the model interprets the answers and evaluates fit against recorded facts.
+        var specs = ToSpecs(candidates);
+        var questions = request.Questions is { Count: >= 3 }
+            ? request.Questions
+            : BuildQuestions(categoryCode);
+
+        if (advisor.IsConfigured && specs.Count >= 2)
+        {
+            var recommendation = await TryRecommendAsync(
+                    categoryCode,
+                    specs,
+                    questions,
+                    answers,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (recommendation is not null)
+            {
+                var ranked = ApplyAiRecommendation(outcome, recommendation);
+
+                return new RecommendationResult(
+                    ranked,
+                    weights,
+                    new RecommendationExplanation(
+                        recommendation.Summary,
+                        recommendation.Why,
+                        recommendation.TradeOffs,
+                        recommendation.Alternative,
+                        AiRecommendation,
+                        null));
+            }
+        }
+
+        // Fallback: deterministic scores and explanation, optionally polished by the provider.
         var explanation = BuildDeterministicExplanation(outcome);
 
         if (ai.IsConfigured)
@@ -128,6 +204,111 @@ public sealed partial class DecisionInterviewService(
         return new RecommendationResult(outcome, weights, explanation);
     }
 
+    private async Task<IReadOnlyList<InterviewQuestion>?> TryGenerateQuestionsAsync(
+        string categoryCode,
+        IReadOnlyList<CandidateSpec> specs,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await advisor.GenerateQuestionsAsync(categoryCode, specs, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(
+                "AI question generation failed with {ExceptionType}; deterministic questions will be used.",
+                exception.GetType().Name);
+            return null;
+        }
+    }
+
+    private async Task<AiRecommendation?> TryRecommendAsync(
+        string categoryCode,
+        IReadOnlyList<CandidateSpec> specs,
+        IReadOnlyList<InterviewQuestion> questions,
+        IReadOnlyDictionary<string, AnswerValue> answers,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var answerMap = answers
+                .Where(pair => pair.Value.NonEmpty.Count > 0)
+                .ToDictionary(
+                    pair => pair.Key,
+                    pair => string.Join(" | ", pair.Value.NonEmpty),
+                    StringComparer.OrdinalIgnoreCase);
+
+            return await advisor
+                .RecommendAsync(categoryCode, specs, questions, answerMap, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(
+                "AI recommendation failed with {ExceptionType}; deterministic recommendation will be used.",
+                exception.GetType().Name);
+            return null;
+        }
+    }
+
+    private static DecisionOutcome ApplyAiRecommendation(DecisionOutcome outcome, AiRecommendation recommendation)
+    {
+        var ranked = outcome.Candidates
+            .Select(candidate => new
+            {
+                Candidate = candidate,
+                Score = Math.Clamp(recommendation.Scores.GetValueOrDefault(candidate.ProductId, 0m), 0m, 1m)
+            })
+            .OrderByDescending(item => item.Score)
+            .ThenBy(item => item.Candidate.Price ?? decimal.MaxValue)
+            .ThenBy(item => item.Candidate.ProductName, StringComparer.Ordinal)
+            .Select((item, index) => item.Candidate with
+            {
+                Rank = index + 1,
+                Score = Math.Round(item.Score, 4)
+            })
+            .ToList();
+
+        var recommendedScore = Math.Round(
+            Math.Clamp(recommendation.Scores.GetValueOrDefault(recommendation.ProductId, 0m), 0m, 1m),
+            4);
+
+        return outcome with
+        {
+            RuleVersionLabel = "llm-spec-grounded",
+            Formula = "LLM evaluates fit against recorded facts and interview answers; the deterministic criterion breakdown is retained for traceability.",
+            RecommendedProductId = recommendation.ProductId,
+            RecommendedProductName = recommendation.ProductName,
+            RecommendedScore = recommendedScore,
+            Candidates = ranked,
+            Notes =
+            [
+                ..outcome.Notes,
+                $"Ranking produced by {recommendation.ProviderLabel} from the supplied facts and answers; deterministic breakdown retained."
+            ]
+        };
+    }
+
+    private static IReadOnlyList<CandidateSpec> ToSpecs(IReadOnlyList<CandidateContext> candidates) =>
+        candidates
+            .Select(candidate => new CandidateSpec(
+                candidate.ProductId,
+                candidate.Name,
+                candidate.Brand,
+                candidate.Price,
+                candidate.Currency,
+                candidate.CategoryCode,
+                candidate.Facts))
+            .ToList();
+
     private async Task<List<CandidateContext>> LoadCandidatesAsync(
         IReadOnlyList<Guid> candidateIds,
         CancellationToken cancellationToken)
@@ -139,18 +320,53 @@ public sealed partial class DecisionInterviewService(
             return [];
         }
 
-        return await context.Products
+        var rows = await context.Products
             .AsNoTracking()
             .Where(product => ids.Contains(product.ProductId))
-            .Select(product => new CandidateContext(
+            .Select(product => new
+            {
                 product.ProductId,
                 product.Name,
                 product.BrandReference,
                 product.ReferencePrice,
-                product.Category!.CategoryCode,
-                product.Category.Name))
+                product.CurrencyCode,
+                CategoryCode = product.Category!.CategoryCode,
+                CategoryName = product.Category.Name,
+                Facts = product.Facts
+                    .Where(fact => !fact.IsSuperseded
+                        && (fact.TextValue != null || fact.NumericValue != null))
+                    .Select(fact => new
+                    {
+                        Name = fact.AttributeDefinition != null
+                            ? fact.AttributeDefinition.DisplayName
+                            : fact.FactName,
+                        fact.TextValue,
+                        fact.NumericValue
+                    })
+                    .ToList()
+            })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        return rows
+            .Select(row => new CandidateContext(
+                row.ProductId,
+                row.Name,
+                row.BrandReference,
+                row.ReferencePrice,
+                row.CurrencyCode,
+                row.CategoryCode,
+                row.CategoryName,
+                row.Facts
+                    .Select(fact => new CandidateFact(
+                        fact.Name,
+                        fact.TextValue?.Trim()
+                            ?? fact.NumericValue?.ToString("0.####", CultureInfo.InvariantCulture)))
+                    .Where(fact => !string.IsNullOrWhiteSpace(fact.Value))
+                    .DistinctBy(fact => $"{fact.Name}\u001f{fact.Value}", StringComparer.OrdinalIgnoreCase)
+                    .Take(40)
+                    .ToList()))
+            .ToList();
     }
 
     private static List<InterviewQuestion> BuildQuestions(string categoryCode)
@@ -335,7 +551,7 @@ public sealed partial class DecisionInterviewService(
                 return null;
             }
 
-            using var document = JsonDocument.Parse(ExtractJson(content));
+            using var document = JsonDocument.Parse(AiJsonExtractor.Extract(content, "questions"));
 
             if (!document.RootElement.TryGetProperty("questions", out var questionsElement)
                 || questionsElement.ValueKind != JsonValueKind.Array)
@@ -626,7 +842,7 @@ public sealed partial class DecisionInterviewService(
                 return null;
             }
 
-            using var document = JsonDocument.Parse(ExtractJson(content));
+            using var document = JsonDocument.Parse(AiJsonExtractor.Extract(content, "summary", "why", "tradeOffs"));
             var root = document.RootElement;
 
             if (!root.TryGetProperty("summary", out var summaryElement))
@@ -752,21 +968,15 @@ public sealed partial class DecisionInterviewService(
     private static string BudgetValue(decimal value) =>
         value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private static string ExtractJson(string content)
-    {
-        var start = content.IndexOf('{');
-        var end = content.LastIndexOf('}');
-
-        return start >= 0 && end > start ? content[start..(end + 1)] : content.Trim();
-    }
-
     private sealed record CandidateContext(
         Guid ProductId,
         string Name,
         string Brand,
         decimal? Price,
+        string Currency,
         string CategoryCode,
-        string CategoryName);
+        string CategoryName,
+        IReadOnlyList<CandidateFact> Facts);
 
     [GeneratedRegex(@"-?\d+(?:[.,]\d+)?")]
     private static partial Regex NumberPattern();

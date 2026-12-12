@@ -7,7 +7,7 @@ export interface BrandProps {
 
 export function Brand({ onClick }: BrandProps) {
   return (
-    <Link to="/home" className={styles.brand} onClick={onClick} aria-label="TechWise — go to home">
+    <Link to="/home" className={styles.brand} onClick={onClick}>
       <span className={styles.brandMark} aria-hidden="true">
         T
       </span>

@@ -47,7 +47,7 @@ describe('route catalogue', () => {
     expect(Object.values(expectedGroupCounts).reduce((sum, count) => sum + count, 0)).toBe(52);
   });
 
-  it('keeps splash as a legacy redirect and onboarding and 404 as real entry routes', () => {
+  it('keeps splash and onboarding as legacy redirects and 404 as a real entry route', () => {
     const splash = productRoutes.find((route) => route.id === 'splash');
     const landing = productRoutes.find((route) => route.id === 'landing');
     const onboarding = productRoutes.find((route) => route.id === 'onboarding');
@@ -57,13 +57,15 @@ describe('route catalogue', () => {
     expect(splash?.implemented).toBeUndefined();
     expect(landing?.aliases).toContain('/');
     expect(onboarding?.path).toBe('/onboarding');
+    expect(onboarding?.implemented).toBe(false);
     expect(notFound?.path).toBe('/404');
   });
 
   it('marks only the real entry surfaces as implemented', () => {
     const implemented = productRoutes.filter((route) => route.implemented).map((route) => route.id);
 
-    expect(implemented).toEqual(['landing', 'onboarding', 'home', 'not-found']);
+    // Onboarding was retired; an old bookmark redirects to the finished landing surface.
+    expect(implemented).toEqual(['landing', 'home', 'not-found']);
     expect(internalRoutes.map((route) => route.id)).toEqual(['design-system', 'diagnostics']);
     expect(internalRoutes.every((route) => route.internal)).toBe(true);
   });

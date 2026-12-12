@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Icon, type IconName } from '../components/ui/Icon';
+import { useApiResource } from '../hooks/useApiResource';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useSession } from '../hooks/useSession';
+import { getUserPreferences, updateUserPreferences } from '../lib/api/techwise';
 import styles from '../features/shop/shop.module.css';
 
 const STORAGE_KEY = 'techwise.onboarding.v1';
@@ -49,14 +52,29 @@ const stages: Stage[] = [
 export function OnboardingPage() {
   useDocumentTitle('Welcome to TechWise');
   const navigate = useNavigate();
+  const { session } = useSession();
   const [index, setIndex] = useState(0);
+  const preferences = useApiResource((signal) => getUserPreferences(signal), {
+    enabled: Boolean(session),
+    key: session?.user.userId ?? '',
+  });
 
-  if (typeof window !== 'undefined' && window.localStorage.getItem(STORAGE_KEY) === 'done') {
+  if (
+    typeof window !== 'undefined' &&
+    (window.localStorage.getItem(STORAGE_KEY) === 'done' || preferences.data?.onboardingCompleted === true)
+  ) {
     return <Navigate to="/home" replace />;
   }
 
   const finish = (destination: string) => {
     window.localStorage.setItem(STORAGE_KEY, 'done');
+
+    // A signed-in shopper's completion is stored with the account, so it follows them to another
+    // device. The local flag stays as the anonymous fallback.
+    if (session) {
+      void updateUserPreferences({ onboardingCompleted: true }).catch(() => undefined);
+    }
+
     navigate(destination, { replace: true });
   };
 

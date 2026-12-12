@@ -84,7 +84,7 @@ export function DecisionAssistant({ productIds, categoryCode }: DecisionAssistan
     setSubmittedAnswers(finalAnswers);
 
     try {
-      const recommendation = await getRecommendation(productIds, finalAnswers, categoryCode);
+      const recommendation = await getRecommendation(productIds, finalAnswers, categoryCode, plan.questions);
       setResult(recommendation);
       setPhase('result');
     } catch (caught) {
@@ -127,16 +127,19 @@ export function DecisionAssistant({ productIds, categoryCode }: DecisionAssistan
           <span className={styles.assistantKicker}>Decision surface</span>
           <h2 id="assistant-title" className={styles.assistantTitle}>Help me choose</h2>
           <p className={styles.assistantText}>
-            Answer a few questions about how you will use these products. A deterministic engine
-            weights your priorities against recorded facts; AI, when present, can only reword the
-            questions or the explanation.
+            Answer a few questions about how you will use these products. An AI adviser analyses
+            their recorded differences, generates the questions and evaluates your answers against
+            the stored facts. If the adviser is unavailable, the deterministic engine still ranks
+            the shortlist.
           </p>
         </div>
         {phase === 'result' && result ? (
           <Badge tone={result.explanation.generatedBy.startsWith('ai-assisted') ? 'info' : 'neutral'} dot>
-            {result.explanation.generatedBy.startsWith('ai-assisted')
-              ? 'AI-assisted explanation · engine score'
-              : 'Deterministic engine'}
+            {result.explanation.generatedBy === 'ai-assisted+llm-recommendation'
+              ? 'AI recommendation · grounded in recorded facts'
+              : result.explanation.generatedBy.startsWith('ai-assisted')
+                ? 'AI-assisted explanation · engine score'
+                : 'Deterministic engine'}
           </Badge>
         ) : null}
       </div>
@@ -155,8 +158,8 @@ export function DecisionAssistant({ productIds, categoryCode }: DecisionAssistan
         {session && phase === 'idle' ? (
           <div className={styles.assistantActions}>
             <span className={styles.hintText}>
-              {productIds.length} products in this comparison. Questions are chosen from this
-              category's question set.
+              {productIds.length} products in this comparison. Questions are generated from their
+              recorded differences, so each answer maps to a real trade-off.
             </span>
             <Button onClick={() => void start()} iconRight={<Icon name="arrow-right" size={15} />}>
               Start guided choice
@@ -265,7 +268,12 @@ function QuestionView({
       <div className={styles.question}>
         <h3>{question.prompt}</h3>
         {question.hint ? <p>{question.hint}</p> : null}
-        {generatedBy.startsWith('ai-assisted') ? (
+        {generatedBy === 'ai-assisted+spec-grounded' ? (
+          <p className={styles.hintText}>
+            This question was generated from a difference recorded between these products; every
+            option is validated by the backend.
+          </p>
+        ) : generatedBy.startsWith('ai-assisted') ? (
           <p className={styles.hintText}>Question wording was AI-assisted; the answer options are fixed.</p>
         ) : null}
       </div>
@@ -390,7 +398,7 @@ function RecommendationView({
         {winner ? (
           <div className={styles.resultScore}>
             <b>{winner.score.toFixed(2)}</b>
-            <span>engine score</span>
+            <span>fit score</span>
           </div>
         ) : null}
       </div>
@@ -461,7 +469,7 @@ function RecommendationView({
 
       {winner ? (
         <div>
-          <span className={styles.resultLabel}>How the leading score was built</span>
+          <span className={styles.resultLabel}>Recorded-fact breakdown retained for traceability</span>
           <div className={styles.breakdown}>
             {winner.breakdown.filter((item) => item.normalisedScore !== null).map((item) => (
               <div key={item.criterionCode} className={styles.breakdownRow}>

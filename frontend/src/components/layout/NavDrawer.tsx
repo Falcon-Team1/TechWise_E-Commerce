@@ -4,7 +4,7 @@ import { ButtonLink, IconButton } from '../ui/Button';
 import { Icon, type IconName } from '../ui/Icon';
 import { primaryNav } from '../../routes/navigation';
 import { useSession } from '../../hooks/useSession';
-import { canReview } from '../../lib/auth/roles';
+import { canReview, isAdministrator } from '../../lib/auth/roles';
 import { Brand } from './Brand';
 import styles from './layout.module.css';
 
@@ -153,6 +153,13 @@ export function NavDrawer({ open, onClose }: NavDrawerProps) {
             <div className={styles.drawerGroup}>
               <b className={styles.drawerGroupLabel}>Your role</b>
               {renderLink({ to: '/review', label: 'Reviewer console', icon: 'shield-check' })}
+            </div>
+          ) : null}
+
+          {isAdministrator(session?.user.roles) ? (
+            <div className={styles.drawerGroup}>
+              <b className={styles.drawerGroupLabel}>Administration</b>
+              {renderLink({ to: '/admin', label: 'Roles and access', icon: 'shield-check' })}
             </div>
           ) : null}
         </div>

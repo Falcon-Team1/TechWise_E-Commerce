@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  Badge,
   Callout,
   Card,
   CardHeader,
@@ -15,6 +14,10 @@ import {
   SelectField,
 } from '../components/ui';
 import { useCompare } from '../features/shop/compareStore';
+import {
+  CompatibilityNotApplicableNotice,
+  CompatibilityOutcomeBadge,
+} from '../features/shop/CompatibilityPanel';
 import { useApiResource } from '../hooks/useApiResource';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
@@ -25,27 +28,15 @@ import {
   type ProductSummary,
 } from '../lib/api/techwise';
 
-function toneFor(outcome: string): 'success' | 'danger' | 'warning' | 'info' {
-  switch (outcome) {
-    case 'Compatible':
-      return 'success';
-    case 'Incompatible':
-      return 'danger';
-    case 'Conditional':
-      return 'warning';
-    default:
-      return 'info';
-  }
-}
-
 function VerdictCard({ verdict }: { verdict: CompatibilityVerdict }) {
   return (
     <Card>
       <CardHeader
         kicker={verdict.relationshipType}
         title={`${verdict.subjectProductName} → ${verdict.targetProductName}`}
-        action={<Badge tone={toneFor(verdict.outcome)}>{verdict.outcome}</Badge>}
+        action={<CompatibilityOutcomeBadge verdict={verdict} />}
       />
+      {verdict.isNotApplicable ? <CompatibilityNotApplicableNotice /> : null}
       <p className="text-sm">{verdict.explanation}</p>
       {verdict.conditions.length > 0 ? (
         <ul className="text-xs dim">

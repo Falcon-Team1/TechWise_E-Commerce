@@ -31,6 +31,14 @@ public class ProductFact
     public string? TextValue { get; set; }
     public decimal? NumericValue { get; set; }
     public bool? BooleanValue { get; set; }
+
+    /// <summary>
+    /// Canonical, case-insensitive matching key derived from <see cref="TextValue"/> or
+    /// <see cref="BooleanValue"/>. It is a lookup aid only: the recorded value above remains the
+    /// value shown to the user, so normalisation never rewrites product truth.
+    /// </summary>
+    public string? NormalizedValue { get; set; }
+
     public string? UnitCode { get; set; }
 
     public string ProducerTypeCode { get; set; } = ProducerTypeCodes.Unknown;

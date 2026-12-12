@@ -60,7 +60,7 @@
 
 .splashPanel {
   background: var(--dark);
-  color: #fff;
+  color: var(--on-dark);
   border-radius: var(--r-2xl);
   padding: 28px;
   box-shadow: var(--shadow-3);
@@ -177,8 +177,7 @@
 }
 
 .heroMain {
-  background:
-    radial-gradient(120% 140% at 100% 0%, #ffffff 0%, #fbfbfb 55%, #f7f7f8 100%);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-2xl);
   padding: 34px;
@@ -230,7 +229,7 @@
 .searchBar:focus-within {
   border: 0;
   outline: none;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent), 0 8px 24px -4px rgba(9, 9, 11, 0.12);
 }
 
@@ -275,7 +274,7 @@
 
 .heroSide {
   background: var(--dark);
-  color: #fff;
+  color: var(--on-dark);
   border-radius: var(--r-2xl);
   padding: 26px;
   display: flex;
@@ -700,7 +699,7 @@
 .codeBlock {
   margin: 0;
   background: var(--dark);
-  color: #e4e4e7;
+  color: var(--on-dark-muted);
   border-radius: var(--r-md);
   padding: 16px;
   overflow: auto;

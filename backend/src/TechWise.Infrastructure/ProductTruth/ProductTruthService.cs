@@ -183,6 +183,7 @@ public sealed class ProductTruthService(
             TextValue = request.TextValue?.Trim(),
             NumericValue = request.NumericValue,
             BooleanValue = request.BooleanValue,
+            NormalizedValue = AttributeValueNormalizer.ForFact(request.TextValue?.Trim(), request.BooleanValue),
             UnitCode = string.IsNullOrWhiteSpace(request.UnitCode) ? null : request.UnitCode.Trim(),
             ProducerTypeCode = request.ProducerTypeCode,
             PrimarySourceId = source.ProductSourceId,

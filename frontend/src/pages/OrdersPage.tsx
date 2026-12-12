@@ -130,7 +130,7 @@ export function OrdersPage() {
                   id={`order-${order.orderId}`}
                   style={
                     highlighted === order.orderId
-                      ? { outline: '2px solid var(--brand-accent, #0d9488)', outlineOffset: 2 }
+                      ? { outline: '2px solid var(--brand-accent, #355e5a)', outlineOffset: 2 }
                       : undefined
                   }
                 >

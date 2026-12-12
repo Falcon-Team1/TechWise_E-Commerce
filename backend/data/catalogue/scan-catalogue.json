@@ -1,6 +1,7 @@
 {
   "generatedAt": "2026-11-29T00:51:41+00:00",
   "generator": "scrapper/normalize_catalogue.py",
+  "allowDisplayNameAttributeMatching": true,
   "source": {
     "name": "Scan Computers",
     "baseUrl": "https://www.scan.co.uk",
@@ -229,7 +230,7 @@
           "attributeCode": "battery_wh",
           "name": "Battery",
           "valueType": "number",
-          "numericValue": 4.0,
+          "numericValue": 76.0,
           "unitCode": "Wh",
           "sourceText": "4-cell, Li Ion, 76Wh"
         },
@@ -516,7 +517,7 @@
           "attributeCode": "battery_wh",
           "name": "Battery",
           "valueType": "number",
-          "numericValue": 4.0,
+          "numericValue": 90.0,
           "unitCode": "Wh",
           "sourceText": "4-cell, Li Ion, 90Wh"
         },
@@ -822,14 +823,6 @@
           "sourceText": "Chiclet / UK / RGB LED"
         },
         {
-          "attributeCode": "battery_wh",
-          "name": "Battery",
-          "valueType": "number",
-          "numericValue": 4.0,
-          "unitCode": "Wh",
-          "sourceText": "4-cell"
-        },
-        {
           "name": "Security Features",
           "valueType": "text",
           "textValue": "BIOS Administrator Password Microsoft Pluton security processor User Password Protection",
@@ -1131,14 +1124,6 @@
           "valueType": "text",
           "textValue": "Chiclet / UK / Illuminated",
           "sourceText": "Chiclet / UK / Illuminated"
-        },
-        {
-          "attributeCode": "battery_wh",
-          "name": "Battery",
-          "valueType": "number",
-          "numericValue": 4.0,
-          "unitCode": "Wh",
-          "sourceText": "4-cell"
         },
         {
           "name": "Security Features",
@@ -1444,14 +1429,6 @@
           "sourceText": "Chiclet / UK / Illuminated"
         },
         {
-          "attributeCode": "battery_wh",
-          "name": "Battery",
-          "valueType": "number",
-          "numericValue": 4.0,
-          "unitCode": "Wh",
-          "sourceText": "4-cell"
-        },
-        {
           "name": "Security Features",
           "valueType": "text",
           "textValue": "BIOS Administrator Password Firmware TPM User Password Protection",
@@ -1717,14 +1694,6 @@
           "valueType": "text",
           "textValue": "Chiclet / UK / Colour LED",
           "sourceText": "Chiclet / UK / Colour LED"
-        },
-        {
-          "attributeCode": "battery_wh",
-          "name": "Battery",
-          "valueType": "number",
-          "numericValue": 3.0,
-          "unitCode": "Wh",
-          "sourceText": "3-cell"
         },
         {
           "name": "Security Features",

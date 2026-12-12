@@ -23,7 +23,12 @@ public sealed class CompatibilityService(TechWiseDbContext context) : ICompatibi
         var products = await context.Products
             .AsNoTracking()
             .Where(product => product.ProductId == subjectProductId || product.ProductId == targetProductId)
-            .Select(product => new { product.ProductId, product.Name })
+            .Select(product => new
+            {
+                product.ProductId,
+                product.Name,
+                SupportsCompatibility = product.Category != null && product.Category.SupportsCompatibility
+            })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -33,6 +38,27 @@ public sealed class CompatibilityService(TechWiseDbContext context) : ICompatibi
         if (subject is null || target is null)
         {
             return null;
+        }
+
+        if (!subject.SupportsCompatibility || !target.SupportsCompatibility)
+        {
+            var unsupported = !subject.SupportsCompatibility ? subject.Name : target.Name;
+
+            return new CompatibilityVerdict(
+                subjectProductId,
+                subject.Name,
+                targetProductId,
+                target.Name,
+                relationshipType ?? "compatible_with",
+                CompatibilityOutcomes.NotApplicable,
+                IsUnknown: false,
+                Conditions: [],
+                Explanation:
+                    $"Compatibility is not a supported question for {unsupported}'s category. "
+                    + "This is not an unknown assertion and must not be read as compatible or incompatible.",
+                SourceReference: null,
+                RecordedAt: null,
+                IsNotApplicable: true);
         }
 
         var query = context.CompatibilityRelationships

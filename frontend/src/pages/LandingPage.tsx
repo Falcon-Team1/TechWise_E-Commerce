@@ -2,10 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, ButtonLink, Container } from '../components/ui';
 import { Icon, type IconName } from '../components/ui/Icon';
+import { ShieldMark } from '../components/ui/ShieldMark';
 import { ProductImage } from '../features/shop/ProductImage';
 import { selectPrimaryImage } from '../features/shop/productImageSelection';
 import { useApiResource } from '../hooks/useApiResource';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useSession } from '../hooks/useSession';
 import { formatMoney, getProducts, type ProductSummary } from '../lib/api/techwise';
 import styles from './landing.module.css';
 
@@ -32,7 +34,6 @@ const capabilities: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-/*hager*/
 /** The four trust tiers the interface never merges. */
 const trustTiers: { label: string; text: string; icon: IconName }[] = [
   {
@@ -149,6 +150,7 @@ export function LandingPage() {
   useDocumentTitle('TechWise — Know what you buy');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const { session } = useSession();
 
   const catalogue = useApiResource(
     (signal) => getProducts({ page: 1, pageSize: 8, sort: 'rating' }, signal),
@@ -175,19 +177,21 @@ export function LandingPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Container className={styles.headerInner}>
-          <Link to="/" className={styles.brand} aria-label="TechWise landing">
-            <span aria-hidden="true">T</span>
+          <Link to="/" className={styles.brand}>
+            <ShieldMark size={30} />
             <span className={styles.brandWords}>
               TechWise
               <small>Product intelligence</small>
             </span>
           </Link>
           <nav aria-label="Landing navigation" className={styles.nav}>
-            <Link to="/home">Storefront</Link>
             <Link to="/market">Second life</Link>
-            <Link to="/onboarding">How it works</Link>
-            <Link to="/sign-in">Sign in</Link>
-            <ButtonLink to="/home" size="sm">Open the storefront</ButtonLink>
+            {session ? (
+              <Link to="/account">{session.user.displayName || 'Account'}</Link>
+            ) : (
+              <Link to="/sign-in">Sign in</Link>
+            )}
+            <ButtonLink to="/hardware" size="sm" className={styles.navCta}>Browse shop</ButtonLink>
           </nav>
         </Container>
       </header>
@@ -195,6 +199,9 @@ export function LandingPage() {
       <Container>
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={styles.heroCopy}>
+            <div className={styles.heroShieldRow}>
+              <ShieldMark size={46} />
+            </div>
             <span className={styles.eyebrow}>
               <span className={styles.eyebrowRule} aria-hidden="true" />
               Evidence before the checkout button
@@ -235,11 +242,11 @@ export function LandingPage() {
             </div>
 
             <div className={styles.actions}>
-              <ButtonLink to="/home" size="lg" iconRight={<Icon name="arrow-right" size={15} />}>
-                Explore the catalogue
+              <ButtonLink to="/hardware" size="lg" iconRight={<Icon name="arrow-right" size={15} />}>
+                Browse shop
               </ButtonLink>
-              <ButtonLink to="/onboarding" size="lg" variant="ghost">
-                How TechWise works
+              <ButtonLink to="/market" size="lg" variant="ghost">
+                Second life market
               </ButtonLink>
             </div>
             <p className={styles.fineprint}>

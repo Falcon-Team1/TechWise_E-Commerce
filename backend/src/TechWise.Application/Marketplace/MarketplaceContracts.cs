@@ -64,7 +64,66 @@ public sealed record ListingDetail(
     IReadOnlyList<PriceHistoryView>? PriceHistory = null,
     AssetLifecycleView? AssetLifecycle = null,
     bool HasOpenBlockingCondition = false,
-    IReadOnlyList<BlockingConditionView>? BlockingConditions = null);
+    IReadOnlyList<BlockingConditionView>? BlockingConditions = null,
+    string? SealConditionCode = null,
+    bool ResaleAllowed = true,
+    bool RequiresSealedItem = false,
+    IReadOnlyList<CategoryEvidenceChecklistItem>? CategoryEvidenceChecklist = null,
+    IReadOnlyList<ListingPhotoSummary>? Photos = null);
+
+/// <summary>
+/// A seller-selected public photo. <see cref="Url"/> points at the access-controlled endpoint; the
+/// bytes are never embedded in the listing JSON.
+/// </summary>
+public sealed record ListingPhotoSummary(
+    Guid ListingPhotoId,
+    Guid ResaleListingId,
+    string FileName,
+    string ContentType,
+    long OriginalSizeBytes,
+    long SizeBytes,
+    int PixelWidth,
+    int PixelHeight,
+    int DisplayOrder,
+    DateTimeOffset CreatedAt,
+    string Url);
+
+public sealed record ListingPhotoContent(Stream Content, string ContentType, string FileName, long SizeBytes);
+
+public sealed record ListingPhotoResult(ListingPhotoSummary? Photo, string? ErrorCode, string? Message);
+
+/// <summary>Seller-selected public photos and access-controlled reads.</summary>
+public interface IListingPhotoService
+{
+    Task<ListingPhotoResult> AddAsync(
+        Guid sellerId,
+        Guid listingId,
+        TechWise.Application.Evidence.EvidenceUpload upload,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ListingPhotoSummary>> ListAsync(
+        Guid listingId,
+        Guid? viewerId,
+        bool isReviewer,
+        CancellationToken cancellationToken = default);
+
+    Task<ListingPhotoContent?> OpenAsync(
+        Guid listingId,
+        Guid photoId,
+        Guid? viewerId,
+        bool isReviewer,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Reviewer-facing evidence checklist derived from the product's category capabilities. It states
+/// what the category requires and whether the listing currently satisfies each item.
+/// </summary>
+public sealed record CategoryEvidenceChecklistItem(
+    string EvidenceTypeCode,
+    string Label,
+    bool IsMandatory,
+    bool IsSatisfied);
 
 public sealed record EvidenceSummary(
     Guid EvidenceSubmissionId,
@@ -75,7 +134,9 @@ public sealed record EvidenceSummary(
     string? AssessmentOutcome,
     string? AssessmentDetail,
     bool IsAssessed,
-    IReadOnlyList<Guid>? ItemIds = null);
+    IReadOnlyList<Guid>? ItemIds = null,
+    long? OriginalSizeBytes = null,
+    long? StoredSizeBytes = null);
 
 public sealed record ListingStatusView(string From, string To, string? Reason, DateTimeOffset OccurredAt);
 
@@ -105,7 +166,8 @@ public sealed record CreateListingRequest(
     string? SellerConditionGradeCode = null,
     string? ConditionStatement = null,
     string? IdentifierTypeCode = null,
-    string? IdentifierValue = null);
+    string? IdentifierValue = null,
+    string? SealConditionCode = null);
 
 public sealed record UpdateListingPriceRequest(decimal AskingPrice);
 
@@ -116,7 +178,8 @@ public sealed record SubmitEvidenceRequest(
     long SizeBytes,
     string StorageReference,
     string? Note,
-    string? Sha256 = null);
+    string? Sha256 = null,
+    long? OriginalSizeBytes = null);
 
 /// <summary>Reviewer decision on one evidence submission. The outcome is recorded, never inferred.</summary>
 public sealed record EvidenceAssessmentRequest(string OutcomeCode, string? Detail);

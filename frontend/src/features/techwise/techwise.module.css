@@ -279,6 +279,29 @@
   color: var(--danger);
 }
 
+.inlineActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.chipRemove {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+.chipRemove:hover,
+.chipRemove:focus-visible {
+  color: var(--danger);
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -309,8 +332,34 @@
   border-radius: 9px;
   border: 1px solid var(--line);
   font-size: 14px;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
+}
+
+.field select {
+  padding-right: 32px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2371717a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  cursor: pointer;
+}
+
+.field select:hover {
+  border-color: var(--ink-3);
+}
+
+.field select:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent);
+}
+
+.field select:disabled {
+  background-color: var(--surface-2);
+  color: var(--ink-3);
+  cursor: not-allowed;
 }
 
 .field textarea {
@@ -320,8 +369,8 @@
   border: 1px solid var(--line);
   font: inherit;
   font-size: 14px;
-  background: #fff;
-  color: inherit;
+  background: var(--surface);
+  color: var(--ink);
   resize: vertical;
 }
 
@@ -381,7 +430,7 @@
 .searchBar:focus-within {
   border: 0;
   outline: none;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent), 0 8px 24px -4px rgba(9, 9, 11, 0.12);
 }
 
@@ -439,7 +488,7 @@
   padding: 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-2);
   font-size: 13px;
 }
 

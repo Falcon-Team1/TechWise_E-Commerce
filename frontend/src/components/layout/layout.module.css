@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   backdrop-filter: saturate(160%) blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -35,7 +35,7 @@
   height: 26px;
   border-radius: 8px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   display: grid;
   place-items: center;
   font-size: 14px;
@@ -104,7 +104,7 @@
   padding: 0 5px;
   border-radius: var(--r-pill);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 10px;
   font-weight: 800;
   line-height: 1;
@@ -250,7 +250,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   display: grid;
   place-items: center;
   font-size: 10px;
@@ -264,8 +264,8 @@
 
 /* ----------------------------------------------------------- environment */
 .envBanner {
-  background: var(--ink);
-  color: #fff;
+  background: var(--dark);
+  color: var(--on-dark);
   font-size: 11.5px;
   letter-spacing: 0.01em;
   padding: 7px var(--pad);
@@ -310,7 +310,7 @@
 }
 
 .envBannerMeta a {
-  color: #fff;
+  color: var(--on-dark);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap;
@@ -408,7 +408,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   border-radius: 26px;
   padding: 6px 10px;
   z-index: var(--z-dock);
@@ -518,7 +518,7 @@
 
 .drawerLink[aria-current='page'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 
 .drawerLink svg {
@@ -630,5 +630,71 @@
   .footerLegalInner {
     flex-direction: column;
     gap: 6px;
+  }
+}
+
+/* -------------------------------------------------------------- theme menu */
+.themeMenuWrap {
+  position: relative;
+  flex: none;
+}
+
+.themeMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 172px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  z-index: var(--z-overlay);
+  animation: themeMenuIn var(--duration-fast) var(--ease);
+}
+
+.themeMenuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeMenuItem:hover,
+.themeMenuItem:focus-visible {
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+
+.themeMenuItem[aria-checked='true'] {
+  background: var(--primary-soft);
+  color: var(--accent-ink);
+}
+
+[data-theme='dark'] .themeMenuItem[aria-checked='true'] {
+  color: var(--accent);
+}
+
+.themeMenuItem span {
+  flex: 1;
+}
+
+@keyframes themeMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

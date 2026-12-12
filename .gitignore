@@ -9,6 +9,18 @@ frontend/.env.local
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/
+frontend/public/catalogue/
+
+# Test output, logs, and temporary files
+frontend/e2e-report/
+frontend/test-results/
+frontend/e2e-debug.txt
+frontend/vite-compare.log
+backend/src/TechWise.Api/*.log
+backend/e.json
+backend/s.json
+folder_contents.txt
+**/~$*
 
 # Backend build output
 backend/**/bin/

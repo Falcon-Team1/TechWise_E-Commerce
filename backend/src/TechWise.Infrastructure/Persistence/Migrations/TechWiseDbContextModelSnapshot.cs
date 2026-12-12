@@ -51,6 +51,11 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -59,10 +64,20 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
+                    b.Property<string>("FacetTypeCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("None");
+
                     b.Property<bool>("IsComparable")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsFilterable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
                         .HasColumnType("bit");
 
                     b.Property<Guid>("PrimaryCategoryId")
@@ -71,6 +86,11 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Property<string>("UnitCode")
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
                     b.Property<string>("ValueTypeCode")
                         .IsRequired()
@@ -82,6 +102,9 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.HasIndex("PrimaryCategoryId", "AttributeCode")
                         .IsUnique()
                         .HasDatabaseName("AK_AttributeDefinition_Category_Code");
+
+                    b.HasIndex("PrimaryCategoryId", "IsFilterable")
+                        .HasDatabaseName("IX_AttributeDefinition_Category_Filterable");
 
                     b.ToTable("AttributeDefinitions", "dbo");
                 });
@@ -224,6 +247,9 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("ProductOfferId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
@@ -234,6 +260,8 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.HasKey("CartItemId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ProductOfferId");
 
                     b.HasIndex("CartId", "ProductId")
                         .IsUnique();
@@ -262,6 +290,32 @@ namespace TechWise.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("ParentCategoryId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("SupportsCompatibility")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("SupportsConditionGrading")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("SupportsEditionOrFormat")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SupportsExpiryOrShelfLife")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SupportsResale")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("SupportsSerialEvidence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.HasKey("CategoryId");
 
@@ -769,6 +823,54 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.ToTable("EvidenceAssessments", "dbo");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.EvidenceBlob", b =>
+                {
+                    b.Property<Guid>("EvidenceBlobId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<long>("OriginalSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StorageReference")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("EvidenceBlobId");
+
+                    b.HasIndex("StorageReference")
+                        .IsUnique()
+                        .HasDatabaseName("AK_EvidenceBlob_StorageReference");
+
+                    b.ToTable("EvidenceBlobs", "dbo");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.EvidenceItem", b =>
                 {
                     b.Property<Guid>("EvidenceItemId")
@@ -791,6 +893,9 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<long?>("OriginalSizeBytes")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Sha256")
                         .HasMaxLength(64)
@@ -985,6 +1090,59 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.ToTable("ListingEligibilityAssessments", "dbo");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.ListingPhoto", b =>
+                {
+                    b.Property<Guid>("ListingPhotoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<long>("OriginalSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PixelHeight")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PixelWidth")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ResaleListingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ListingPhotoId");
+
+                    b.HasIndex("ResaleListingId", "DisplayOrder");
+
+                    b.ToTable("ListingPhotos", "dbo");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.ListingStatusEvent", b =>
                 {
                     b.Property<Guid>("ListingStatusEventId")
@@ -1092,6 +1250,9 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ProductOfferId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Quantity")
@@ -1241,6 +1402,40 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductAssetId", "ValidatedAt");
 
                     b.ToTable("OwnershipValidations", "dbo");
+                });
+
+            modelBuilder.Entity("TechWise.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("PasswordResetTokenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ConsumedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("PasswordResetTokenId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("AK_PasswordResetToken_TokenHash");
+
+                    b.HasIndex("UserId", "ExpiresAtUtc");
+
+                    b.ToTable("PasswordResetTokens", "dbo");
                 });
 
             modelBuilder.Entity("TechWise.Domain.Entities.PaymentAttempt", b =>
@@ -1525,6 +1720,10 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsUnsourced")
                         .HasColumnType("bit");
 
+                    b.Property<string>("NormalizedValue")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
                     b.Property<decimal?>("NumericValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -1559,6 +1758,9 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.HasKey("ProductFactId");
 
                     b.HasIndex("PrimarySourceId");
+
+                    b.HasIndex("AttributeDefinitionId", "NormalizedValue")
+                        .HasDatabaseName("IX_ProductFact_Attribute_Normalized");
 
                     b.HasIndex("AttributeDefinitionId", "NumericValue")
                         .HasDatabaseName("IX_ProductFact_Attribute_Numeric");
@@ -1612,6 +1814,80 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_ProductImage_Product_Order");
 
                     b.ToTable("ProductImages", "dbo");
+                });
+
+            modelBuilder.Entity("TechWise.Domain.Entities.ProductOffer", b =>
+                {
+                    b.Property<Guid>("ProductOfferId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AvailabilityCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ConditionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<bool>("IsPurchasableInternally")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("NativePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("ShippingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SupplierOfferId")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("VariantKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("ProductOfferId");
+
+                    b.HasIndex("SupplierId", "SupplierOfferId")
+                        .IsUnique()
+                        .HasDatabaseName("AK_ProductOffer_Supplier_Offer");
+
+                    b.HasIndex("ProductId", "VariantKey", "ConditionCode", "CurrencyCode", "AvailabilityCode")
+                        .HasDatabaseName("IX_ProductOffer_Comparable");
+
+                    b.ToTable("ProductOffers", "dbo");
                 });
 
             modelBuilder.Entity("TechWise.Domain.Entities.ProductSource", b =>
@@ -1694,6 +1970,46 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.ToTable("Purchases", "dbo");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("RefreshTokenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ConsumedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ReplacedByRefreshTokenId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RefreshTokenId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("AK_RefreshToken_TokenHash");
+
+                    b.HasIndex("UserId", "ExpiresAtUtc");
+
+                    b.ToTable("RefreshTokens", "dbo");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.ResaleListing", b =>
                 {
                     b.Property<Guid>("ResaleListingId")
@@ -1726,6 +2042,13 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("SealConditionCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("NotApplicable");
 
                     b.Property<string>("SellerConditionGradeCode")
                         .IsRequired()
@@ -1991,6 +2314,44 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.ToTable("SubmissionRequirementLinks", "dbo");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.Supplier", b =>
+                {
+                    b.Property<Guid>("SupplierId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("HomepageUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsInternal")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SupplierCode")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("SupplierId");
+
+                    b.HasIndex("SupplierCode")
+                        .IsUnique()
+                        .HasDatabaseName("AK_Supplier_SupplierCode");
+
+                    b.ToTable("Suppliers", "dbo");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.UsageRecord", b =>
                 {
                     b.Property<Guid>("UsageRecordId")
@@ -2235,7 +2596,14 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("TechWise.Domain.Entities.ProductOffer", "Offer")
+                        .WithMany()
+                        .HasForeignKey("ProductOfferId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Cart");
+
+                    b.Navigation("Offer");
 
                     b.Navigation("Product");
                 });
@@ -2646,6 +3014,17 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Navigation("ResaleListing");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.ListingPhoto", b =>
+                {
+                    b.HasOne("TechWise.Domain.Entities.ResaleListing", "ResaleListing")
+                        .WithMany("Photos")
+                        .HasForeignKey("ResaleListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ResaleListing");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.ListingStatusEvent", b =>
                 {
                     b.HasOne("TechWise.Domain.Entities.User", "Actor")
@@ -2779,6 +3158,17 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Navigation("ValidatedBy");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.HasOne("TechWise.Domain.Entities.User", "User")
+                        .WithMany("PasswordResetTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.PaymentAttempt", b =>
                 {
                     b.HasOne("TechWise.Domain.Entities.Order", "Order")
@@ -2876,6 +3266,25 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.ProductOffer", b =>
+                {
+                    b.HasOne("TechWise.Domain.Entities.Product", "Product")
+                        .WithMany("Offers")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TechWise.Domain.Entities.Supplier", "Supplier")
+                        .WithMany("Offers")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.Purchase", b =>
                 {
                     b.HasOne("TechWise.Domain.Entities.ProductAsset", "ProductAsset")
@@ -2893,6 +3302,17 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Navigation("ProductAsset");
 
                     b.Navigation("Purchaser");
+                });
+
+            modelBuilder.Entity("TechWise.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("TechWise.Domain.Entities.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TechWise.Domain.Entities.ResaleListing", b =>
@@ -3202,6 +3622,8 @@ namespace TechWise.Infrastructure.Persistence.Migrations
 
                     b.Navigation("IncomingCompatibility");
 
+                    b.Navigation("Offers");
+
                     b.Navigation("OutgoingCompatibility");
 
                     b.Navigation("Reviews");
@@ -3248,6 +3670,8 @@ namespace TechWise.Infrastructure.Persistence.Migrations
 
                     b.Navigation("EvidenceSubmissions");
 
+                    b.Navigation("Photos");
+
                     b.Navigation("PriceRecords");
 
                     b.Navigation("StatusEvents");
@@ -3277,9 +3701,18 @@ namespace TechWise.Infrastructure.Persistence.Migrations
                     b.Navigation("Versions");
                 });
 
+            modelBuilder.Entity("TechWise.Domain.Entities.Supplier", b =>
+                {
+                    b.Navigation("Offers");
+                });
+
             modelBuilder.Entity("TechWise.Domain.Entities.User", b =>
                 {
+                    b.Navigation("PasswordResetTokens");
+
                     b.Navigation("Preferences");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("RoleAssignments");
                 });

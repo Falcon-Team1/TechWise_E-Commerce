@@ -29,7 +29,7 @@ interface CheckoutFormProps {
 export function CheckoutForm({
   busy,
   submitLabel = 'Place order',
-  description = 'Online payment is simulated by the demonstration payment provider. No card data is collected. Cash on delivery is confirmed after delivery.',
+  description = 'This is a demonstration payment. No card data is collected and no real money moves. Cash on delivery is confirmed only after delivery.',
   onSubmit,
 }: CheckoutFormProps) {
   const [paymentMethodCode, setPaymentMethodCode] = useState<PaymentMethodCode>('Online');
@@ -52,7 +52,7 @@ export function CheckoutForm({
 
   return (
     <Card>
-      <CardHeader kicker="Secure checkout" title={submitLabel} description={description} />
+      <CardHeader kicker="Demo checkout" title={submitLabel} description={description} />
       <div className={styles.stack}>
         <SelectField
           label="Payment method"

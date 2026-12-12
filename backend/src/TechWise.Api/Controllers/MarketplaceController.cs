@@ -358,6 +358,8 @@ public sealed class MarketplaceController(
             "invalid_transition" => StatusCodes.Status409Conflict,
             "asset_blocked" => StatusCodes.Status409Conflict,
             "not_eligible" => StatusCodes.Status409Conflict,
+            "resale_not_supported" => StatusCodes.Status409Conflict,
+            "sealed_item_required" => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
 

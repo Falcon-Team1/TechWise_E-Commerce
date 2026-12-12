@@ -170,6 +170,36 @@ export function ReviewCasePage() {
 
             <Card>
               <CardHeader
+                kicker="Step 0"
+                title="Category requirements"
+                description="Derived from the product category's declared capabilities. Mandatory evidence blocks eligibility; optional items are advisory."
+              />
+              <div className={styles.inlineForm}>
+                <Badge tone={item.resaleAllowed === false ? 'warning' : 'success'}>
+                  {item.resaleAllowed === false ? 'Resale not supported' : 'Resale supported'}
+                </Badge>
+                {item.requiresSealedItem ? <Badge tone="warning">Sealed item required</Badge> : null}
+                {item.sealConditionCode ? <Badge tone="neutral">Seal: {readableLabel(item.sealConditionCode)}</Badge> : null}
+                <Badge tone="dark">{readableLabel(item.categoryCode || 'uncategorised')}</Badge>
+              </div>
+              {item.categoryEvidenceChecklist && item.categoryEvidenceChecklist.length > 0 ? (
+                <ul className={styles.optionReasons}>
+                  {item.categoryEvidenceChecklist.map((entry) => (
+                    <li key={entry.evidenceTypeCode}>
+                      <Badge tone={entry.isSatisfied ? 'success' : entry.isMandatory ? 'warning' : 'neutral'}>
+                        {entry.isSatisfied ? 'Satisfied' : entry.isMandatory ? 'Required' : 'Optional'}
+                      </Badge>{' '}
+                      {entry.label}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs dim">No category-specific evidence checklist applies to this listing.</p>
+              )}
+            </Card>
+
+            <Card>
+              <CardHeader
                 kicker="Step 1"
                 title="Evidence submissions"
                 description="Open the stored file, then record an outcome. A new decision supersedes the previous one without deleting it."

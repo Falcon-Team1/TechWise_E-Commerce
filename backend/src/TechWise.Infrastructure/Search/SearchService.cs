@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TechWise.Application.Catalog;
 using TechWise.Application.Search;
+using TechWise.Domain.Entities;
 using TechWise.Infrastructure.Persistence;
 
 namespace TechWise.Infrastructure.Search;
@@ -22,7 +23,7 @@ namespace TechWise.Infrastructure.Search;
 public sealed partial class SearchService(
     TechWiseDbContext context,
     ICatalogService catalog,
-    IAiRequirementInterpreter ai,
+    AiCatalogueSearchService aiSearch,
     ILogger<SearchService> logger) : ISearchService
 {
     public async Task<RequirementInterpretation> InterpretAsync(string text, CancellationToken cancellationToken = default)
@@ -43,6 +44,33 @@ public sealed partial class SearchService(
 
         var text = request.Text ?? string.Empty;
 
+        // Traditional name / model / SKU lookup is answered by the catalogue itself. It runs before
+        // any AI attempt, so an exact product lookup can never incur a provider call or drift to a
+        // broader text match.
+        var exactLookup = await TryExactLookupAsync(text, request, cancellationToken).ConfigureAwait(false);
+
+        if (exactLookup is not null)
+        {
+            return exactLookup;
+        }
+
+        // The AI-assisted path is primary when a provider is configured. Its attempt carries an
+        // explicit reason when it did not run, so the UI can label the deterministic fallback
+        // honestly instead of implying a model interpreted the sentence.
+        var aiAttempt = await aiSearch.TrySearchAsync(request, cancellationToken).ConfigureAwait(false);
+
+        if (aiAttempt.Response is not null)
+        {
+            return DiscoveryRanker.Enrich(aiAttempt.Response, text);
+        }
+
+        // When the AI-assisted path does not apply, the deterministic parser (the original search
+        // engine) interprets the request. It has no provider dependency, so search still works
+        // offline and every filter it emits is executed by the same SQL catalogue query.
+        logger.LogDebug(
+            "AI-assisted search was not applied ({Reason}); using the deterministic parser.",
+            aiAttempt.FallbackReason ?? "unspecified");
+
         var brands = await context.Products
             .AsNoTracking()
             .Select(product => product.BrandReference)
@@ -50,73 +78,202 @@ public sealed partial class SearchService(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var categories = await context.Categories
-            .AsNoTracking()
-            .Select(category => category.CategoryCode)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        var attributeRows = await context.AttributeDefinitions
-            .AsNoTracking()
-            .Include(definition => definition.PrimaryCategory)
-            .Include(definition => definition.AllowedValues)
-            .Select(definition => new
-            {
-                CategoryCode = definition.PrimaryCategory!.CategoryCode,
-                definition.AttributeCode,
-                AllowedValues = definition.AllowedValues
-                    .Select(value => value.AllowedValueCode)
-                    .ToArray()
-            })
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        var knownAttributesByCategory = attributeRows
-            .GroupBy(item => item.CategoryCode, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(
-                group => group.Key,
-                group => (IReadOnlyCollection<string>)group
-                    .Select(item => item.AttributeCode)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToArray(),
-                StringComparer.OrdinalIgnoreCase);
-
-        var knownAllowedValues = attributeRows
-            .Where(item => item.AllowedValues.Length > 0)
-            .GroupBy(item => item.AttributeCode, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(
-                    group => group.Key,
-                    group => (IReadOnlyCollection<string>)group
-                        .SelectMany(item => item.AllowedValues)
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .ToArray(),
-                    StringComparer.OrdinalIgnoreCase);
-
-        // The provider may only propose requirements. Its output is validated against the same
-        // vocabulary and ranges as the deterministic parser, and any failure falls back to it.
-        var outcome = await AiInterpretation.InterpretAsync(
-            ai,
-            text,
-            _ => Task.FromResult(Interpret(text, brands)),
-            brands,
-            ai.Timeout,
-            cancellationToken,
-            knownCategories: categories,
-            knownAttributesByCategory: knownAttributesByCategory,
-            knownAllowedValues: knownAllowedValues).ConfigureAwait(false);
-
-        if (!outcome.AiApplied)
-        {
-            logger.LogInformation(
-                "AI interpretation was not applied; deterministic interpretation used. Reason: {Reason}",
-                outcome.FallbackReason ?? "not reported");
-        }
+        var interpretation = Interpret(text, brands);
 
         var results = await catalog.QueryAsync(
-            new ProductQuery(outcome.Interpretation.Requirements, request.Sort, request.Page, request.PageSize),
+            new ProductQuery(interpretation.Requirements, request.Sort, request.Page, request.PageSize),
             cancellationToken).ConfigureAwait(false);
 
-        return new SearchResponse(outcome.Interpretation, results, outcome.ExecutedBy);
+        return DiscoveryRanker.Enrich(
+            new SearchResponse(
+                interpretation,
+                results,
+                AiSearchExecutors.Deterministic,
+                aiAttempt.FallbackReason),
+            text);
+    }
+
+    /// <summary>
+    /// Answers a traditional name, model-number, or SKU lookup directly from the catalogue. Returns
+    /// <c>null</c> when the text is not an unambiguous exact lookup, so ordinary prose still reaches
+    /// the needs-based interpreter. No AI provider is consulted on any path.
+    /// </summary>
+    private async Task<SearchResponse?> TryExactLookupAsync(
+        string text,
+        SearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var lookup = text.Trim();
+
+        if (lookup.Length < 2 || lookup.Length > 120)
+        {
+            return null;
+        }
+
+        // A full sentence is a needs request, not a product lookup. Requiring a small token count
+        // keeps prose such as "a quiet laptop for university" out of the exact path.
+        if (lookup.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 6)
+        {
+            return null;
+        }
+
+        var identifierCodes = new[]
+        {
+            "isbn", "sku", "sku_code", "ean", "upc", "gtin", "mpn", "model_number"
+        };
+
+        var matches = await context.Products
+            .AsNoTracking()
+            .Where(product => product.StatusCode == ProductStatusCodeCodes.Published)
+            .Where(product =>
+                product.Name == lookup
+                || product.ModelNumber == lookup
+                || product.Facts.Any(fact =>
+                    !fact.IsSuperseded
+                    && fact.NormalizedValue == lookup
+                    && fact.AttributeDefinition != null
+                    && identifierCodes.Contains(fact.AttributeDefinition.AttributeCode)))
+            .Select(product => new
+            {
+                product.ProductId,
+                product.Name,
+                product.BrandReference,
+                product.ModelNumber
+            })
+            .Take(2)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (matches.Count != 1)
+        {
+            return null;
+        }
+
+        var match = matches[0];
+        var requirements = new StructuredRequirements
+        {
+            ExactProductId = match.ProductId,
+            QueryText = lookup
+        };
+
+        var results = await catalog.QueryAsync(
+            new ProductQuery(requirements, request.Sort, request.Page, request.PageSize),
+            cancellationToken).ConfigureAwait(false);
+
+        if (results.Total == 0)
+        {
+            return null;
+        }
+
+        var terms = new List<InterpretedTerm>
+        {
+            new(match.Name, "exact catalogue product name"),
+            new(match.ModelNumber, "manufacturer model number")
+        };
+
+        if (!string.Equals(lookup, match.Name, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(lookup, match.ModelNumber, StringComparison.OrdinalIgnoreCase))
+        {
+            terms.Add(new InterpretedTerm(lookup, "recorded product identifier"));
+        }
+
+        var interpretation = new RequirementInterpretation(
+            text,
+            requirements,
+            terms,
+            MatchesNothing: false,
+            AiInterpretationWouldHelp: false,
+            Explanation:
+                $"Answered by an exact catalogue match for {match.BrandReference} {match.Name}. "
+                + "No AI provider was called and no other product was substituted.");
+
+        return new SearchResponse(
+            interpretation,
+            results,
+            AiSearchExecutors.ExactMatch);
+    }
+
+    /// <summary>
+    /// Re-executes the shopper's edited interpretation. This deliberately bypasses the prose
+    /// interpreter: the edited filters are already structured, and they run through the exact same
+    /// typed <see cref="ProductQuery"/> execution as every other search.
+    /// </summary>
+    public async Task<SearchResponse> RefineAsync(
+        RefineSearchRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.Requirements);
+
+        var terms = Describe(request.Requirements);
+        var explanation = request.AiInterpreted
+            ? "Filters were refined from the AI interpretation. Every remaining filter was validated and executed by the same typed catalogue query."
+            : "Filters were refined. Every remaining filter was executed by the same typed catalogue query.";
+
+        var interpretation = new RequirementInterpretation(
+            request.AiInterpreted ? "AI interpretation, refined by the shopper" : "Refined search",
+            request.Requirements,
+            terms,
+            MatchesNothing: false,
+            AiInterpretationWouldHelp: false,
+            Explanation: explanation);
+
+        var results = await catalog.QueryAsync(
+            new ProductQuery(request.Requirements, request.Sort, request.Page, request.PageSize),
+            cancellationToken).ConfigureAwait(false);
+
+        return DiscoveryRanker.Enrich(
+            new SearchResponse(
+                interpretation,
+                results,
+                request.AiInterpreted
+                    ? "ai-assisted+refined"
+                    : "deterministic-backend+refined"),
+            request.Requirements.QueryText ?? string.Empty);
+    }
+
+    private static IReadOnlyList<InterpretedTerm> Describe(StructuredRequirements requirements)
+    {
+        var terms = new List<InterpretedTerm>();
+
+        if (!string.IsNullOrWhiteSpace(requirements.CategoryCode))
+        {
+            terms.Add(new InterpretedTerm(requirements.CategoryCode, "category filter"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(requirements.Brand))
+        {
+            terms.Add(new InterpretedTerm(requirements.Brand, "brand filter"));
+        }
+
+        if (requirements.MinPrice is { } minPrice && requirements.MaxPrice is { } maxPrice)
+        {
+            terms.Add(new InterpretedTerm($"price {minPrice:0.##}-{maxPrice:0.##}", "price range"));
+        }
+        else if (requirements.MinPrice is { } floor)
+        {
+            terms.Add(new InterpretedTerm($"over {floor:0.##}", "minimum price"));
+        }
+        else if (requirements.MaxPrice is { } ceiling)
+        {
+            terms.Add(new InterpretedTerm($"under {ceiling:0.##}", "maximum price"));
+        }
+
+        foreach (var constraint in requirements.AttributeConstraints)
+        {
+            var value = constraint.TextValue
+                ?? (constraint.BooleanValue is { } flag ? (flag ? "true" : "false") : null)
+                ?? (constraint.MinValue is { } low && constraint.MaxValue is { } high ? $"{low:0.##}-{high:0.##}" : null)
+                ?? (constraint.MinValue is { } minimum ? $"at least {minimum:0.##}" : null)
+                ?? (constraint.MaxValue is { } maximum ? $"at most {maximum:0.##}" : null)
+                ?? "recorded";
+
+            terms.Add(new InterpretedTerm(
+                $"{constraint.AttributeCode}: {value}",
+                constraint.IsInferred ? "inferred preference" : "required filter"));
+        }
+
+        return terms;
     }
 
     /// <summary>Pure parser, exposed for unit tests.</summary>
@@ -125,6 +282,9 @@ public sealed partial class SearchService(
         var raw = (text ?? string.Empty).Trim();
         var lower = raw.ToLowerInvariant();
         var terms = new List<InterpretedTerm>();
+        // An explicit Egyptian-pound budget is recorded as intent but never compared raw against
+        // GBP/USD offers: there is no approved conversion in this demo.
+        var currencyMention = CurrencyMentionPattern().IsMatch(lower);
 
         string? categoryCode = null;
         string? brand = null;
@@ -359,6 +519,22 @@ public sealed partial class SearchService(
             }
         }
 
+        if (currencyMention)
+        {
+            var budget = BudgetPattern().Match(lower);
+
+            if (budget.Success)
+            {
+                terms.Add(new InterpretedTerm(budget.Value.Trim(), $"budget {budget.Groups[1].Value} EGP (no conversion applied)"));
+            }
+
+            // The catalogue records GBP/USD offers. Keeping the numeric budget would compare
+            // 2,000 EGP with 2,000 GBP, so the budget is surfaced as a limitation instead.
+            minPrice = null;
+            maxPrice = null;
+            terms.RemoveAll(term => term.Meaning.Contains("price", StringComparison.OrdinalIgnoreCase));
+        }
+
         // ------------------------------------------------------------------- brand
         if (knownBrands is not null)
         {
@@ -376,8 +552,18 @@ public sealed partial class SearchService(
 
         if (NoiseCancellingPattern().IsMatch(lower))
         {
-            noiseCancelling = true;
-            terms.Add(new InterpretedTerm("noise cancelling", "requires active noise cancelling"));
+            if (categoryCode == "headphones")
+            {
+                // Noise isolation is a subjective preference unless the shopper says it is a hard
+                // requirement. Treating it as hard would empty the category whenever ANC facts are
+                // unrecorded, which is not the same as proving the headphones are not isolating.
+                terms.Add(new InterpretedTerm("noise cancelling", "preference: active noise cancelling (soft; recorded evidence may be missing)"));
+            }
+            else
+            {
+                noiseCancelling = true;
+                terms.Add(new InterpretedTerm("noise cancelling", "requires active noise cancelling"));
+            }
         }
 
         // ---- Washing machine — inferred soft preferences from Arabic and English phrases ----
@@ -488,13 +674,13 @@ public sealed partial class SearchService(
     }
 
     // ---- Electronics category words ----
-    [GeneratedRegex(@"\b(laptop|laptops|notebook|notebooks|ultrabook)\b")]
+    [GeneratedRegex(@"\b(laptop|laptops|notebook|notebooks|ultrabook)\b|لاب\s*توب|لابتوب|لاب", RegexOptions.IgnoreCase)]
     private static partial Regex WordLaptop();
 
     [GeneratedRegex(@"\b(smartphone|smartphones|phone|phones|mobile)\b")]
     private static partial Regex WordPhone();
 
-    [GeneratedRegex(@"\b(headphone|headphones|headset|earbud|earbuds)\b")]
+    [GeneratedRegex(@"\b(headphone|headphones|headset|earbud|earbuds)\b|سماع|هيدفون|إيربودز|ايربودز", RegexOptions.IgnoreCase)]
     private static partial Regex WordHeadphones();
 
     [GeneratedRegex(@"\b(monitor|monitors)\b")]
@@ -598,6 +784,12 @@ public sealed partial class SearchService(
     [GeneratedRegex(@"\b([\d,]{3,})\s*(k)?\s*(?:-|to)\s*([\d,]{3,})\s*(k)?\b")]
     private static partial Regex PriceRangeDashPattern();
 
-    [GeneratedRegex(@"\b(anc|noise[\s-]?cancel+ing|noise[\s-]?cancel+ation)\b")]
+    [GeneratedRegex(@"\b(anc|noise[\s-]?cancel+ing|noise[\s-]?cancel+ation)\b|عازل|عزل|إلغاء\s*الضوضاء|الضوضاء", RegexOptions.IgnoreCase)]
     private static partial Regex NoiseCancellingPattern();
+
+    [GeneratedRegex(@"\b(egp|le)\b|جنيه|ج\.م", RegexOptions.IgnoreCase)]
+    private static partial Regex CurrencyMentionPattern();
+
+    [GeneratedRegex(@"(?:بميزانية|ميزانية|budget)\s*([\d,]+)", RegexOptions.IgnoreCase)]
+    private static partial Regex BudgetPattern();
 }

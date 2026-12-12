@@ -43,7 +43,9 @@ export function AppShell() {
       ) : null}
 
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <Outlet />
+        <div key={pathname} className="route-enter">
+          <Outlet />
+        </div>
       </main>
 
       <Footer />

@@ -1,0 +1,2244 @@
+{
+  "allowDisplayNameAttributeMatching": false,
+  "products": [
+    {
+      "externalKey": "prh:9780345806789",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/92991/the-shining-by-stephen-king/",
+      "retrievedAt": "2026-12-12T14:30:32.535Z",
+      "name": "The Shining",
+      "brand": "Knopf",
+      "modelNumber": "9780345806789",
+      "categoryCode": "books",
+      "description": "#1 NEW YORK TIMES BESTSELLER • In this tour de force from the undisputed King of Horror, a young family confronts an unspeakable evil in the harsh isolation of winter in the Rocky Mountains. “An undisputed master of suspense and terror.” —The Washington Post Jack Torrance’s new job at the Overlook Hotel is the perfect chance for a fresh start. As the off-season caretaker at the atmospheric old hotel, he’ll have plenty of time to spend reconnecting with his family and working on his writing. But when the oppressive winter weather sets in, the idyllic location feels ever more remote . . . and more sinister. As strange and terrible forces gather around the Overlook, the only one to notice is the uniquely gifted five-year-old Danny Torrance—yet the true horror lurking within its walls is beyond human comprehension.",
+      "price": 20,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Stephen King",
+          "textValue": "Stephen King"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Knopf",
+          "textValue": "Knopf"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780345806789",
+          "textValue": "9780345806789"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "592",
+          "numericValue": 592
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Paperback",
+          "textValue": "Paperback"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780345806789.jpg",
+          "altText": "The Shining",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/92991/the-shining-by-stephen-king/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9798217374847",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/196906/gone-girl-special-edition-by-gillian-flynn/",
+      "retrievedAt": "2026-12-12T14:30:34.275Z",
+      "name": "Gone Girl (Special Edition)",
+      "brand": "Ballantine Group",
+      "modelNumber": "9798217374847",
+      "categoryCode": "books",
+      "description": "ONE OF TIME’S 100 BEST MYSTERY AND THRILLER BOOKS OF ALL TIME • ONE OF CNN’S MOST INFLUENTIAL BOOKS OF THE DECADE • ONE OF ENTERTAINMENT WEEKLY’S BEST BOOKS OF THE DECADE SPECIAL LOW-PRICED EDITION OF THE #1 NEW YORK TIMES BESTSELLER • The “mercilessly entertaining” (Vanity Fair) instant classic “about the nature of identity and the terrible secrets that can survive and thrive in even the most intimate relationships” (Lev Grossman, Time “One of the Best Books of the Decade”) On a warm summer morning in North Carthage, Missouri, it is Nick and Amy Dunne’s fifth wedding anniversary. Presents are being wrapped and reservations are being made when Nick’s clever and beautiful wife disappears. Husband-of-the-Year Nick isn’t doing himself any favors with cringe-worthy daydreams about the slope and shape of his wife’s head, but passages from Amy's diary reveal that the alpha-girl perfectionist could have put anyone dangerously on edge. Under mounting pressure from the police and the media—as well as Amy’s fiercely doting parents—the town golden boy parades an endless series of lies, deceits, and inappropriate behavior. Nick is oddly evasive, and he’s definitely bitter—but is he really a killer?",
+      "price": 15,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Gillian Flynn",
+          "textValue": "Gillian Flynn"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Ballantine Group",
+          "textValue": "Ballantine Group"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9798217374847",
+          "textValue": "9798217374847"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "464",
+          "numericValue": 464
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Paperback",
+          "textValue": "Paperback"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9798217374847.jpg",
+          "altText": "Gone Girl (Special Edition)",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/196906/gone-girl-special-edition-by-gillian-flynn/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9780735211292",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/543993/atomic-habits-by-james-clear/",
+      "retrievedAt": "2026-12-12T14:30:35.615Z",
+      "name": "Atomic Habits",
+      "brand": "Penguin Adult HC/TR",
+      "modelNumber": "9780735211292",
+      "categoryCode": "books",
+      "description": "The #1 New York Times bestseller. Over 25 million copies sold! Translated into 60+ languages! Tiny Changes, Remarkable Results No matter your goals, Atomic Habits offers a proven framework for improving--every day. James Clear, one of the world's leading experts on habit formation, reveals practical strategies that will teach you exactly how to form good habits, break bad ones, and master the tiny behaviors that lead to remarkable results. If you're having trouble changing your habits, the problem isn't you. The problem is your system. Bad habits repeat themselves again and again not because you don't want to change, but because you have the wrong system for change. You do not rise to the level of your goals. You fall to the level of your systems. Here, you'll get a proven system that can take you to new heights. Clear is known for his ability to distill complex topics into simple behaviors that can be easily applied to daily life and work. Here, he draws on the most proven ideas from biology, psychology, and neuroscience to create an easy-to-understand guide for making good habits inevitable and bad habits impossible. Along the way, readers will be inspired and entertained with true stories from Olympic gold medalists, award-winning artists, business leaders, life-saving physicians, and star comedians who have used the science of small habits to master their craft and vault to the top of their field. Learn how to: make time for new habits (even when life gets crazy);overcome a lack of motivation and willpower;design your environment to make success easier;get back on track when you fall off course;...and much more. Atomic Habits will reshape the way you think about progress and success, and give you the tools and strategies you need to transform your habits--whether you are a team looking to win a championship, an organization hoping to redefine an industry, or simply an individual who wishes to quit smoking, lose weight, reduce stress, or achieve any other goal.",
+      "price": 27,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "James Clear",
+          "textValue": "James Clear"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Penguin Adult HC/TR",
+          "textValue": "Penguin Adult HC/TR"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780735211292",
+          "textValue": "9780735211292"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "320",
+          "numericValue": 320
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Hardcover",
+          "textValue": "Hardcover"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Nonfiction",
+          "textValue": "Nonfiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780735211292.jpg",
+          "altText": "Atomic Habits",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/543993/atomic-habits-by-james-clear/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9781101934180",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/196153/the-book-thief-anniversary-edition-by-markus-zusak/",
+      "retrievedAt": "2026-12-12T14:30:35.947Z",
+      "name": "The Book Thief (Anniversary Edition)",
+      "brand": "RH Childrens Books",
+      "modelNumber": "9781101934180",
+      "categoryCode": "books",
+      "description": "This anniversary edition of the extraordinary #1 New York Times bestseller features pages of bonus content, including marked-up manuscript pages, original sketches, and pages from the author's writing notebook. “Life-changing.” —The New York Times ONE OF BOOK RIOT’S BEST YOUNG ADULT BOOKS OF THE CENTURY (SO FAR) When Death has a story to tell, you listen. It is 1939. Nazi Germany. The country is holding its breath. Death has never been busier, and will become busier still. Liesel Meminger is a foster girl living outside of Munich, who scratches out a meager existence for herself by stealing when she encounters something she can’t resist–books. With the help of her accordion-playing foster father, she learns to read and shares her stolen books with her neighbors during bombing raids as well as with the Jewish man hidden in her basement. In superbly crafted writing that burns with intensity, award-winning author Markus Zusak, author of I Am the Messenger, has given us one of the most enduring stories of our time. “Deserves a place on the same shelf with The Diary of a Young Girl by Anne Frank.” —USA Today",
+      "price": 27.99,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Markus Zusak",
+          "textValue": "Markus Zusak"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "RH Childrens Books",
+          "textValue": "RH Childrens Books"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9781101934180",
+          "textValue": "9781101934180"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "592",
+          "numericValue": 592
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Hardcover",
+          "textValue": "Hardcover"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9781101934180.jpg",
+          "altText": "The Book Thief (Anniversary Edition)",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/196153/the-book-thief-anniversary-edition-by-markus-zusak/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9780593622452",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/297356/pride-and-prejudice-by-jane-austen-illustrated-by-anna-bond/",
+      "retrievedAt": "2026-12-12T14:30:36.266Z",
+      "name": "Pride and Prejudice",
+      "brand": "Penguin Young Readers",
+      "modelNumber": "9780593622452",
+      "categoryCode": "books",
+      "description": "NATIONAL BESTSELLER • Jane Austen x Puffin in Bloom with a gorgeous illustrated cover by Anna Bond, the artist behind the renowned lifestyle brand Rifle Paper Co. Mr. and Mrs. Bennet live with their five daughters. Jane, the eldest daughter, falls in love with Charles Bingley, a rich bachelor who moves into a house nearby with his two sisters and friend, Fitzwilliam Darcy. Darcy is attracted to the second daughter, Elizabeth, but she finds him arrogant and self-centered. When Darcy proposes to Elizabeth, she refuses. But perhaps there is more to Darcy than meets the eye.",
+      "price": 19,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Jane Austen",
+          "textValue": "Jane Austen"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Penguin Young Readers",
+          "textValue": "Penguin Young Readers"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780593622452",
+          "textValue": "9780593622452"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "480",
+          "numericValue": 480
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Hardcover",
+          "textValue": "Hardcover"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780593622452.jpg",
+          "altText": "Pride and Prejudice",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/297356/pride-and-prejudice-by-jane-austen-illustrated-by-anna-bond/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9780593640333",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/352036/dune-movie-tie-in-by-frank-herbert/",
+      "retrievedAt": "2026-12-12T14:30:36.636Z",
+      "name": "Dune (Movie Tie-In)",
+      "brand": "Berkley / NAL",
+      "modelNumber": "9780593640333",
+      "categoryCode": "books",
+      "description": "Frank Herbert’s classic masterpiece—a triumph of the imagination and one of the bestselling science fiction novels of all time. Set on the desert planet Arrakis, Dune is the story of Paul Atreides−who would become known as Maud'Dib—and of a great family's ambition to bring to fruition humankind’s most ancient and unattainable dream. A stunning blend of adventure and mysticism, environmentalism and politics, Dune won the first Nebula Award, shared the Hugo Award, and formed the basis of what is undoubtedly the grandest epic in science fiction.",
+      "price": 18,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Frank Herbert",
+          "textValue": "Frank Herbert"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Berkley / NAL",
+          "textValue": "Berkley / NAL"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780593640333",
+          "textValue": "9780593640333"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "704",
+          "numericValue": 704
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Paperback",
+          "textValue": "Paperback"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780593640333.jpg",
+          "altText": "Dune (Movie Tie-In)",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/352036/dune-movie-tie-in-by-frank-herbert/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9781598537147",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/691744/f-scott-fitzgerald-the-great-gatsby-all-the-sad-young-men-and-other-writings-192026-loa-353-by-f-scott-fitzgerald--james-l-w-west-iii-ed/",
+      "retrievedAt": "2026-12-12T14:30:38.176Z",
+      "name": "F. Scott Fitzgerald: The Great Gatsby, All the Sad Young Men & Other Writings 1920–26 (LOA #353)",
+      "brand": "The Library of America",
+      "modelNumber": "9781598537147",
+      "categoryCode": "books",
+      "description": "Library of America’s authoritative Fitzgerald edition continues with his greatest masterpiece and best story collection of stories in newly edited texts This long-awaited second volume of Library of America’s authoritative edition of F. Scott Fitzgerald features the author’s acknowledged masterpiece and most popular book, The Great Gatsby. It was Gatsby that solidified his reputation as the chronicler of the Jazz Age and established him as one of the leading American novelists of his generation. Perhaps no other novel of the twentieth century makes a greater claim to being our Great American Novel—for its poetic prose, its exploration of the broad, intertwined themes of money, class, and American optimism (Daisy Buchanan’s voice is “full of money”), its dominance of high school and college curricula, and its claims upon the public imagination. The novel is presented in a newly edited text, correcting numerous errors and restoring Fitzgerald’s preferred American spellings. Also included in this volume are Fitzgerald’s third collection of stories, All the Sad Young Men, which includes some of the author’s best short fiction—\"Winter Dreams,” “The Rich Boy,” and “Absolution”—as well as a generous selection of stories and nonfiction from the period 1920–1926, all in newly corrected texts.",
+      "price": 35,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "F. Scott Fitzgerald",
+          "textValue": "F. Scott Fitzgerald"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "The Library of America",
+          "textValue": "The Library of America"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9781598537147",
+          "textValue": "9781598537147"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "756",
+          "numericValue": 756
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Hardcover",
+          "textValue": "Hardcover"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9781598537147.jpg",
+          "altText": "F. Scott Fitzgerald: The Great Gatsby, All the Sad Young Men & Other Writings 1920–26 (LOA #353)",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/691744/f-scott-fitzgerald-the-great-gatsby-all-the-sad-young-men-and-other-writings-192026-loa-353-by-f-scott-fitzgerald--james-l-w-west-iii-ed/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9781524763541",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/547696/the-martian-classroom-edition-by-andy-weir/",
+      "retrievedAt": "2026-12-12T14:30:39.623Z",
+      "name": "The Martian: Classroom Edition",
+      "brand": "Ballantine Group",
+      "modelNumber": "9781524763541",
+      "categoryCode": "books",
+      "description": "In the Classroom Edition of The Martian: Classroom-appropriate language Discussion questions and activities Q&A with Andy Weir Six days ago, astronaut Mark Watney became one of the first people to walk on Mars. Now, he's sure he'll be the first person to die there. After a dust storm nearly kills him and forces his crew to evacuate while thinking him dead, Mark finds himself stranded and completely alone with no way to even signal Earth that he’s alive—and even if he could get word out, his supplies would be gone long before a rescue could arrive. Chances are, though, he won't have time to starve to death. The damaged machinery, unforgiving environment, or plain-old \"human error\" are much more likely to kill him first. But Mark isn't ready to give up yet. Drawing on his ingenuity, his engineering skills—and a relentless, dogged refusal to quit—he steadfastly confronts one seemingly insurmountable obstacle after the next. Will his resourcefulness be enough to overcome the impossible odds against him?",
+      "price": 6.99,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Andy Weir",
+          "textValue": "Andy Weir"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Ballantine Group",
+          "textValue": "Ballantine Group"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9781524763541",
+          "textValue": "9781524763541"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "400",
+          "numericValue": 400
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "EBook",
+          "textValue": "EBook"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9781524763541.jpg",
+          "altText": "The Martian: Classroom Edition",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/547696/the-martian-classroom-edition-by-andy-weir/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9780593201756",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/301811/god-emperor-of-dune-by-frank-herbert/",
+      "retrievedAt": "2026-12-12T14:30:40.886Z",
+      "name": "God Emperor of Dune",
+      "brand": "Berkley / NAL",
+      "modelNumber": "9780593201756",
+      "categoryCode": "books",
+      "description": "Book Four in the Magnificent Dune Chronicles—the Bestselling Science Fiction Adventure of All Time Millennia have passed on Arrakis, and the once-desert planet is green with life. Leto Atreides, the son of the world’s savior, the Emperor Paul Muad’Dib, is still alive but far from human. To preserve humanity’s future, he sacrificed his own by merging with a sandworm, granting him near immortality as God Emperor of Dune for the past thirty-five hundred years. Leto’s rule is not a benevolent one. His transformation has made not only his appearance but his morality inhuman. A rebellion, led by Siona, a member of the Atreides family, has risen to oppose the despot’s rule. But Siona is unaware that Leto’s vision of a Golden Path for humanity requires her to fulfill a destiny she never wanted—or could possibly conceive....",
+      "price": 20,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Frank Herbert",
+          "textValue": "Frank Herbert"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Berkley / NAL",
+          "textValue": "Berkley / NAL"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780593201756",
+          "textValue": "9780593201756"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "496",
+          "numericValue": 496
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Paperback",
+          "textValue": "Paperback"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780593201756.jpg",
+          "altText": "God Emperor of Dune",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/301811/god-emperor-of-dune-by-frank-herbert/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "prh:9780679733782",
+      "sourceName": "Penguin Random House",
+      "sourceUrl": "https://www.penguinrandomhouse.com/books/200/the-woman-in-the-dunes-by-kobo-abe/",
+      "retrievedAt": "2026-12-12T14:30:41.181Z",
+      "name": "The Woman in the Dunes",
+      "brand": "Knopf",
+      "modelNumber": "9780679733782",
+      "categoryCode": "books",
+      "description": "The Woman in the Dunes, by celebrated writer and thinker Kobo Abe, combines the essence of myth, suspense and the existential novel. After missing the last bus home following a day trip to the seashore, an amateur entomologist is offered lodging for the night at the bottom of a vast sand pit. But when he attempts to leave the next morning, he quickly discovers that the locals have other plans. Held captive with seemingly no chance of escape, he is tasked with shoveling back the ever-advancing sand dunes that threaten to destroy the village. His only companion is an odd young woman. Together their fates become intertwined as they work side by side at this Sisyphean task.",
+      "price": 18,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "author",
+          "name": "Author",
+          "valueType": "text",
+          "sourceText": "Kobo Abe",
+          "textValue": "Kobo Abe"
+        },
+        {
+          "attributeKey": "publisher",
+          "name": "Publisher",
+          "valueType": "text",
+          "sourceText": "Knopf",
+          "textValue": "Knopf"
+        },
+        {
+          "attributeKey": "isbn",
+          "name": "ISBN",
+          "valueType": "text",
+          "sourceText": "9780679733782",
+          "textValue": "9780679733782"
+        },
+        {
+          "attributeKey": "pages",
+          "name": "Pages",
+          "valueType": "number",
+          "sourceText": "256",
+          "numericValue": 256
+        },
+        {
+          "attributeKey": "language",
+          "name": "Language",
+          "valueType": "text",
+          "sourceText": "English",
+          "textValue": "English"
+        },
+        {
+          "attributeKey": "book_format",
+          "name": "Format",
+          "valueType": "text",
+          "sourceText": "Paperback",
+          "textValue": "Paperback"
+        },
+        {
+          "attributeKey": "genre",
+          "name": "Genre",
+          "valueType": "text",
+          "sourceText": "Fiction",
+          "textValue": "Fiction"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-book-9780679733782.jpg",
+          "altText": "The Woman in the Dunes",
+          "pageUrl": "https://www.penguinrandomhouse.com/books/200/the-woman-in-the-dunes-by-kobo-abe/",
+          "licenseCode": "PublisherProductImageReference",
+          "caption": "Cover image published by the publisher on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:rdn-niacinamide-10pct-zinc-1pct-eu-30ml",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/niacinamide-10-zinc-1-serum-100436.html",
+      "retrievedAt": "2026-12-12T14:30:42.677Z",
+      "name": "Niacinamide 10% + Zinc 1%",
+      "brand": "The Ordinary",
+      "modelNumber": "rdn-niacinamide-10pct-zinc-1pct-eu-30ml",
+      "categoryCode": "beauty",
+      "description": "A universal serum for blemish-prone skin that smooths, brightens, and supports.",
+      "price": 5,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "30",
+          "numericValue": 30,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Skincare",
+          "textValue": "Skincare"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-rdn-niacinamide-10pct-zinc-1pct-eu-30ml.png",
+          "altText": "Niacinamide 10% + Zinc 1%",
+          "pageUrl": "https://theordinary.com/en-gb/niacinamide-10-zinc-1-serum-100436.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915233490",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html",
+      "retrievedAt": "2026-12-12T14:30:43.711Z",
+      "name": "Hyaluronic Acid 2% + B5 (with Ceramides)",
+      "brand": "The Ordinary",
+      "modelNumber": "769915233490",
+      "categoryCode": "beauty",
+      "description": "A second-generation hyaluronic acid serum formulated to deliver instant and long-lasting hydration.",
+      "price": 8.8,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "30",
+          "numericValue": 30,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Skincare",
+          "textValue": "Skincare"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915233490.png",
+          "altText": "Hyaluronic Acid 2% + B5 (with Ceramides)",
+          "pageUrl": "https://theordinary.com/en-gb/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915234053",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/glycolic-acid-7-exfoliating-toner-100418.html",
+      "retrievedAt": "2026-12-12T14:30:45.263Z",
+      "name": "Glycolic Acid 7% Exfoliating Toner",
+      "brand": "The Ordinary",
+      "modelNumber": "769915234053",
+      "categoryCode": "beauty",
+      "description": "A daily glycolic acid toner that smooths skin texture, evens tone, and enhances luminosity.",
+      "price": 8,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "100",
+          "numericValue": 100,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Toner",
+          "textValue": "Toner"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915234053.png",
+          "altText": "Glycolic Acid 7% Exfoliating Toner",
+          "pageUrl": "https://theordinary.com/en-gb/glycolic-acid-7-exfoliating-toner-100418.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:rdn-natural-moisturizing-factors-ha-eu-30ml",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/natural-moisturizing-factors-ha-moisturizer-100435.html",
+      "retrievedAt": "2026-12-12T14:30:46.381Z",
+      "name": "Natural Moisturizing Factors + HA",
+      "brand": "The Ordinary",
+      "modelNumber": "rdn-natural-moisturizing-factors-ha-eu-30ml",
+      "categoryCode": "beauty",
+      "description": "The original surface hydrator.",
+      "price": 6.1,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "30",
+          "numericValue": 30,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Skincare",
+          "textValue": "Skincare"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-rdn-natural-moisturizing-factors-ha-eu-30ml.png",
+          "altText": "Natural Moisturizing Factors + HA",
+          "pageUrl": "https://theordinary.com/en-gb/natural-moisturizing-factors-ha-moisturizer-100435.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:rdn-azelaic-acid-suspension-10pct-eu-100ml",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/azelaic-acid-suspension-10-exfoliator-100407.html",
+      "retrievedAt": "2026-12-12T14:30:48.111Z",
+      "name": "Azelaic Acid Suspension 10%",
+      "brand": "The Ordinary",
+      "modelNumber": "rdn-azelaic-acid-suspension-10pct-eu-100ml",
+      "categoryCode": "beauty",
+      "description": "A formula for blemish-prone skin to target uneven skin tone and texture.",
+      "price": 27.4,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "100",
+          "numericValue": 100,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Serum",
+          "textValue": "Serum"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-rdn-azelaic-acid-suspension-10pct-eu-100ml.png",
+          "altText": "Azelaic Acid Suspension 10%",
+          "pageUrl": "https://theordinary.com/en-gb/azelaic-acid-suspension-10-exfoliator-100407.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:rdn-caffeine-solution-5pct-egcg-eu-30ml",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/caffeine-solution-5-egcg-eye-serum-100412.html",
+      "retrievedAt": "2026-12-12T14:30:49.348Z",
+      "name": "Caffeine Solution 5% + EGCG Eye Serum",
+      "brand": "The Ordinary",
+      "modelNumber": "rdn-caffeine-solution-5pct-egcg-eu-30ml",
+      "categoryCode": "beauty",
+      "description": "A depuffing solution for tired eyes.",
+      "price": 8.4,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "30",
+          "numericValue": 30,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Serum",
+          "textValue": "Serum"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-rdn-caffeine-solution-5pct-egcg-eu-30ml.png",
+          "altText": "Caffeine Solution 5% + EGCG Eye Serum",
+          "pageUrl": "https://theordinary.com/en-gb/caffeine-solution-5-egcg-eye-serum-100412.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915233179",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/multi-peptide-copper-peptides-1-serum-100625.html",
+      "retrievedAt": "2026-12-12T14:30:50.533Z",
+      "name": "Multi-Peptide + Copper Peptides 1% Serum",
+      "brand": "The Ordinary",
+      "modelNumber": "769915233179",
+      "categoryCode": "beauty",
+      "description": "An advanced age-supporting serum with copper peptides.",
+      "price": 28.9,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "30",
+          "numericValue": 30,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Serum",
+          "textValue": "Serum"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915233179.png",
+          "altText": "Multi-Peptide + Copper Peptides 1% Serum",
+          "pageUrl": "https://theordinary.com/en-gb/multi-peptide-copper-peptides-1-serum-100625.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915235678",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/pha-5-exfoliating-lip-serum-100721.html",
+      "retrievedAt": "2026-12-12T14:30:51.628Z",
+      "name": "PHA 5% Exfoliating Lip Serum",
+      "brand": "The Ordinary",
+      "modelNumber": "769915235678",
+      "categoryCode": "beauty",
+      "description": "A gentle chemical-based lip exfoliator with 5% Polyhydroxy Acid (Gluconolactone) to smooth and hydrate lips.",
+      "price": 7.6,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "15",
+          "numericValue": 15,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Serum",
+          "textValue": "Serum"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915235678.png",
+          "altText": "PHA 5% Exfoliating Lip Serum",
+          "pageUrl": "https://theordinary.com/en-gb/pha-5-exfoliating-lip-serum-100721.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915232059",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/glucoside-foaming-face-cleanser-100616.html",
+      "retrievedAt": "2026-12-12T14:30:52.773Z",
+      "name": "Glucoside Foaming Cleanser",
+      "brand": "The Ordinary",
+      "modelNumber": "769915232059",
+      "categoryCode": "beauty",
+      "description": "A gentle, foaming cleanser that effectively cleanses the skin whilst maintaining the skin&rsquo;s moisture barrier.",
+      "price": 5.9,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "50",
+          "numericValue": 50,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Cleanser",
+          "textValue": "Cleanser"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915232059.png",
+          "altText": "Glucoside Foaming Cleanser",
+          "pageUrl": "https://theordinary.com/en-gb/glucoside-foaming-face-cleanser-100616.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ordinary:769915237344",
+      "sourceName": "The Ordinary",
+      "sourceUrl": "https://theordinary.com/en-gb/lacto-pdrn-b9-firming-eye-cream-100744.html",
+      "retrievedAt": "2026-12-12T14:30:53.948Z",
+      "name": "Lacto-PDRN* 4% + B9 Eye Cream",
+      "brand": "The Ordinary",
+      "modelNumber": "769915237344",
+      "categoryCode": "beauty",
+      "description": "A nourishing eye cream to firm, hydrate and visibly lift the eye area.",
+      "price": 8.7,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "volume_ml",
+          "name": "Volume",
+          "valueType": "number",
+          "sourceText": "15",
+          "numericValue": 15,
+          "unitCode": "ml"
+        },
+        {
+          "attributeKey": "product_type",
+          "name": "Product type",
+          "valueType": "text",
+          "sourceText": "Moisturiser",
+          "textValue": "Moisturiser"
+        },
+        {
+          "attributeKey": "vegan",
+          "name": "Vegan",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "cruelty_free",
+          "name": "Cruelty free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        },
+        {
+          "attributeKey": "fragrance_free",
+          "name": "Fragrance free",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-beauty-769915237344.png",
+          "altText": "Lacto-PDRN* 4% + B9 Eye Cream",
+          "pageUrl": "https://theordinary.com/en-gb/lacto-pdrn-b9-firming-eye-cream-100744.html",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:892.690.71",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/ikea-365-food-container-with-lid-rectangular-glass-plastic-s89269071/",
+      "retrievedAt": "2026-12-12T14:30:54.944Z",
+      "name": "IKEA 365+ Food container with lid - rectangular glass/plastic 1.0 l",
+      "brand": "IKEA",
+      "modelNumber": "892.690.71",
+      "categoryCode": "home_kitchen",
+      "description": "IKEA 365+ Food container with lid - rectangular glass/plastic 1.0 l. The snap-and-lock lid prevents leakage and protects the contents from frost damage, making it ideal for both transporting food and storing leftovers. The size fits in most air fryers, perfect for cooking, heating or baking.",
+      "price": 4,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Glass",
+          "textValue": "Glass"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Plastic",
+          "textValue": "Plastic"
+        },
+        {
+          "attributeKey": "capacity_l",
+          "name": "Capacity",
+          "valueType": "number",
+          "sourceText": "1",
+          "numericValue": 1,
+          "unitCode": "L"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "15 cm x 21 cm x 7 cm",
+          "textValue": "15 cm x 21 cm x 7 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-892-690-71.jpg",
+          "altText": "IKEA 365+ Food container with lid - rectangular glass/plastic 1.0 l",
+          "pageUrl": "https://www.ikea.com/gb/en/p/ikea-365-food-container-with-lid-rectangular-glass-plastic-s89269071/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:205.803.19",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/ikea-365-food-container-square-stainless-steel-20580319/",
+      "retrievedAt": "2026-12-12T14:30:55.682Z",
+      "name": "IKEA 365+ Food container - square/stainless steel 600 ml",
+      "brand": "IKEA",
+      "modelNumber": "205.803.19",
+      "categoryCode": "home_kitchen",
+      "description": "IKEA 365+ Food container - square/stainless steel 600 ml. You can use this oven-safe food container to store and to heat food. Makes it easy to save leftovers, reduce food waste and quickly fix a meal the next day. The size fits in most air fryers, perfect for cooking, heating or baking.",
+      "price": 3,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Metal",
+          "textValue": "Metal"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-205-803-19.jpg",
+          "altText": "IKEA 365+ Food container - square/stainless steel 600 ml",
+          "pageUrl": "https://www.ikea.com/gb/en/p/ikea-365-food-container-square-stainless-steel-20580319/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:900.667.08",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/ikea-365-dry-food-jar-with-lid-transparent-white-90066708/",
+      "retrievedAt": "2026-12-12T14:30:56.364Z",
+      "name": "IKEA 365+ Dry food jar with lid - transparent/white 2.3 l",
+      "brand": "IKEA",
+      "modelNumber": "900.667.08",
+      "categoryCode": "home_kitchen",
+      "description": "IKEA 365+ Dry food jar with lid - transparent/white 2.3 l. Remove the lid completely to fill the jar and open half the lid to make it easier to pour from. Designed to give a good grip when you want to stir and pour at the same time. Suitable for storing dry foodstuffs.",
+      "price": 3.5,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Plastic",
+          "textValue": "Plastic"
+        },
+        {
+          "attributeKey": "capacity_l",
+          "name": "Capacity",
+          "valueType": "number",
+          "sourceText": "2.3",
+          "numericValue": 2.3,
+          "unitCode": "L"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "8 cm x 17 cm x 30 cm",
+          "textValue": "8 cm x 17 cm x 30 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-900-667-08.jpg",
+          "altText": "IKEA 365+ Dry food jar with lid - transparent/white 2.3 l",
+          "pageUrl": "https://www.ikea.com/gb/en/p/ikea-365-dry-food-jar-with-lid-transparent-white-90066708/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:406.313.94",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/vardagen-pot-with-lid-enamelled-cast-iron-light-pink-40631394/",
+      "retrievedAt": "2026-12-12T14:30:56.992Z",
+      "name": "VARDAGEN Pot with lid - enamelled cast iron light pink 2.5 l",
+      "brand": "IKEA",
+      "modelNumber": "406.313.94",
+      "categoryCode": "home_kitchen",
+      "description": "VARDAGEN Pot with lid - enamelled cast iron light pink 2.5 l. Made from enamelled cast iron, which spreads heat evenly through the pan and retains the heat for a long time – ideal for slower cooking such as roasts, casseroles and risotto. Works well on all types of hobs, including induction hob.",
+      "price": 35,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Enamelled cast iron",
+          "textValue": "Enamelled cast iron"
+        },
+        {
+          "attributeKey": "capacity_l",
+          "name": "Capacity",
+          "valueType": "number",
+          "sourceText": "2.5",
+          "numericValue": 2.5,
+          "unitCode": "L"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "7 cm",
+          "textValue": "7 cm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-406-313-94.jpg",
+          "altText": "VARDAGEN Pot with lid - enamelled cast iron light pink 2.5 l",
+          "pageUrl": "https://www.ikea.com/gb/en/p/vardagen-pot-with-lid-enamelled-cast-iron-light-pink-40631394/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:706.319.48",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/fisktaerna-oven-dish-white-70631948/",
+      "retrievedAt": "2026-12-12T14:30:57.604Z",
+      "name": "FISKTÄRNA Oven dish - white 26 cm",
+      "brand": "IKEA",
+      "modelNumber": "706.319.48",
+      "categoryCode": "home_kitchen",
+      "description": "FISKTÄRNA Oven dish - white 26 cm. Made of tempered glass for added strength and durability. It’s safe for dishwasher and microwave, making cleaning and reheating easy. Perfect if you want to serve the food directly from oven to table. Wash this product before using it for the first time.",
+      "price": 6,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Glass",
+          "textValue": "Glass"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "7 cm",
+          "textValue": "7 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-706-319-48.jpg",
+          "altText": "FISKTÄRNA Oven dish - white 26 cm",
+          "pageUrl": "https://www.ikea.com/gb/en/p/fisktaerna-oven-dish-white-70631948/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:506.385.83",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/brugdhaj-jar-with-lid-beige-50638583/",
+      "retrievedAt": "2026-12-12T14:30:58.261Z",
+      "name": "BRUGDHAJ Jar with lid - beige 1.9 l",
+      "brand": "IKEA",
+      "modelNumber": "506.385.83",
+      "categoryCode": "home_kitchen",
+      "description": "BRUGDHAJ Jar with lid - beige 1.9 l. BRUGDHAJ jar with lid is both practical and decorative food storage in stoneware with a glazed surface. Nice to have on a shelf or on the kitchen worktop. The size of 1.9 litres is perfect for storing dry goods like rice, pasta and baking ingredients.",
+      "price": 25,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Ceramic",
+          "textValue": "Ceramic"
+        },
+        {
+          "attributeKey": "capacity_l",
+          "name": "Capacity",
+          "valueType": "number",
+          "sourceText": "1.9",
+          "numericValue": 1.9,
+          "unitCode": "L"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "17 cm",
+          "textValue": "17 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-506-385-83.jpg",
+          "altText": "BRUGDHAJ Jar with lid - beige 1.9 l",
+          "pageUrl": "https://www.ikea.com/gb/en/p/brugdhaj-jar-with-lid-beige-50638583/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:306.109.95",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/klippkaktus-storage-box-for-fridge-set-of-3-transparent-30610995/",
+      "retrievedAt": "2026-12-12T14:30:58.949Z",
+      "name": "KLIPPKAKTUS Storage box for fridge, set of 3 - transparent",
+      "brand": "IKEA",
+      "modelNumber": "306.109.95",
+      "categoryCode": "home_kitchen",
+      "description": "KLIPPKAKTUS Storage box for fridge, set of 3 - transparent. This box helps you organise your fridge and keep everything close at hand. Perfect for storing cheese, snacks, spices and sauces. The transparent material gives you a good overview and makes it easy to quickly find what you need.",
+      "price": 6,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Plastic",
+          "textValue": "Plastic"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-306-109-95.jpg",
+          "altText": "KLIPPKAKTUS Storage box for fridge, set of 3 - transparent",
+          "pageUrl": "https://www.ikea.com/gb/en/p/klippkaktus-storage-box-for-fridge-set-of-3-transparent-30610995/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:405.596.80",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/finfoerdela-bendable-chopping-board-green-bright-green-40559680/",
+      "retrievedAt": "2026-12-12T14:30:59.745Z",
+      "name": "FINFÖRDELA Bendable chopping board - green/bright green 28x36 cm",
+      "brand": "IKEA",
+      "modelNumber": "405.596.80",
+      "categoryCode": "home_kitchen",
+      "description": "FINFÖRDELA Bendable chopping board - green/bright green 28x36 cm. The chopping board is flexible which makes it easier to tip out the cut food without spilling it. The smooth underside has an anti-slip surface that gives the chopping board a good grip on the countertop when you use it.",
+      "price": 0.5,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Plastic",
+          "textValue": "Plastic"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "36 cm x 28 cm",
+          "textValue": "36 cm x 28 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-405-596-80.jpg",
+          "altText": "FINFÖRDELA Bendable chopping board - green/bright green 28x36 cm",
+          "pageUrl": "https://www.ikea.com/gb/en/p/finfoerdela-bendable-chopping-board-green-bright-green-40559680/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:305.984.89",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/stjaernstoer-cooks-knife-stainless-steel-dark-grey-30598489/",
+      "retrievedAt": "2026-12-12T14:31:00.357Z",
+      "name": "STJÄRNSTÖR Cook's knife - stainless steel/dark grey 16 cm",
+      "brand": "IKEA",
+      "modelNumber": "305.984.89",
+      "categoryCode": "home_kitchen",
+      "description": "STJÄRNSTÖR Cook's knife - stainless steel/dark grey 16 cm. The sturdy blade makes it easier to divide and chop, for example, meat and root vegetables. The knife is very hardwearing, balanced and easy to clean, as it is made of stainless steel. Handle in a design and material providing a firm grip.",
+      "price": 2,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Metal",
+          "textValue": "Metal"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Plastic",
+          "textValue": "Plastic"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "30 cm",
+          "textValue": "30 cm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-305-984-89.jpg",
+          "altText": "STJÄRNSTÖR Cook's knife - stainless steel/dark grey 16 cm",
+          "pageUrl": "https://www.ikea.com/gb/en/p/stjaernstoer-cooks-knife-stainless-steel-dark-grey-30598489/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "ikea:505.827.36",
+      "sourceName": "IKEA UK",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/ikea-365-frying-pan-stainless-steel-50582736/",
+      "retrievedAt": "2026-12-12T14:31:01.063Z",
+      "name": "IKEA 365+ Frying pan - stainless steel 28 cm",
+      "brand": "IKEA",
+      "modelNumber": "505.827.36",
+      "categoryCode": "home_kitchen",
+      "description": "IKEA 365+ Frying pan - stainless steel 28 cm. Works well on all types of hobs, including induction hob. The high-quality stainless steel and the durable metallised coating on the inside make the frying pan very durable and suitable for daily use. Wash this product before using it for the first time.",
+      "price": 15,
+      "currency": "GBP",
+      "facts": [
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Stainless steel",
+          "textValue": "Stainless steel"
+        },
+        {
+          "attributeKey": "dimensions",
+          "name": "Dimensions",
+          "valueType": "text",
+          "sourceText": "5 cm",
+          "textValue": "5 cm"
+        },
+        {
+          "attributeKey": "dishwasher_safe",
+          "name": "Dishwasher safe",
+          "valueType": "boolean",
+          "sourceText": "true",
+          "booleanValue": true
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-home-505-827-36.jpg",
+          "altText": "IKEA 365+ Frying pan - stainless steel 28 cm",
+          "pageUrl": "https://www.ikea.com/gb/en/p/ikea-365-frying-pan-stainless-steel-50582736/",
+          "licenseCode": "RetailerProductImageReference",
+          "caption": "Product photograph published by the retailer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:eko-lite-yoga-mat-4mm",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/eko-lite-yoga-mat-4mm",
+      "retrievedAt": "2026-12-12T14:31:01.829Z",
+      "name": "eKO Lite Yoga Mat 4mm",
+      "brand": "Manduka",
+      "modelNumber": "eko-lite-yoga-mat-4mm",
+      "categoryCode": "sports_outdoor",
+      "description": "The eKO Lite mat delivers a textured natural grip that provides reliable traction in dry conditions, same as the original eKO in a slightly thinner, lighter profile. The closed-cell construction keeps moisture out for easy cleaning. The natural rubber foam layer offers soft cushioning that gently rebounds with movement, easing pressure on joints. Crafted in Taiwan from natural rubber with over 30% recycled content.",
+      "price": 72,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Natural rubber",
+          "textValue": "Natural rubber"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Recycled foam",
+          "textValue": "Recycled foam"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "4mm",
+          "textValue": "4mm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-eko-lite-yoga-mat-4mm.jpg",
+          "altText": "eKO Lite Yoga Mat 4mm",
+          "pageUrl": "https://www.manduka.com/products/eko-lite-yoga-mat-4mm",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:cork-yoga-block",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/cork-yoga-block",
+      "retrievedAt": "2026-12-12T14:31:06.821Z",
+      "name": "Cork Yoga Block",
+      "brand": "Manduka",
+      "modelNumber": "cork-yoga-block",
+      "categoryCode": "sports_outdoor",
+      "description": "The Cork Yoga Block sets the standard for stability, offering a dense, grounded feel that supports reach in standing, seated, and balance-based poses. Its substantial weight keeps placement steady without shifting, while the natural cork surface provides a reliable, slip-resistant grip. Contoured edges provide comfortable contact against the body.",
+      "price": 26,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Cork",
+          "textValue": "Cork"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-cork-yoga-block.jpg",
+          "altText": "Cork Yoga Block",
+          "pageUrl": "https://www.manduka.com/products/cork-yoga-block",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:recycled-foam-yoga-block",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/recycled-foam-yoga-block",
+      "retrievedAt": "2026-12-12T14:31:07.460Z",
+      "name": "Recycled Foam Yoga Block",
+      "brand": "Manduka",
+      "modelNumber": "recycled-foam-yoga-block",
+      "categoryCode": "sports_outdoor",
+      "description": "The Recycled Foam Yoga Block delivers lightweight, versatile support designed to help bring the floor closer in a wide range of poses. Its high-density construction remains stable under weight, offering reliable stability for standing balances. The closed-cell surface resists moisture and wipes clean easily, while contoured edges sit comfortably against the body. Ideal for both studio and home use.",
+      "price": 26,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Recycled foam",
+          "textValue": "Recycled foam"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "4\"",
+          "textValue": "4\""
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-recycled-foam-yoga-block.jpg",
+          "altText": "Recycled Foam Yoga Block",
+          "pageUrl": "https://www.manduka.com/products/recycled-foam-yoga-block",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:recycled-wool-blanket",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/recycled-wool-blanket",
+      "retrievedAt": "2026-12-12T14:31:07.990Z",
+      "name": "Recycled Wool Blanket",
+      "brand": "Manduka",
+      "modelNumber": "recycled-wool-blanket",
+      "categoryCode": "sports_outdoor",
+      "description": "The Recycled Wool Blanket brings warmth, weight, and comfort to every part of your yoga practice. From restorative yoga and meditation to added comfort during longer holds, its dense, stretch-resistant weave and substantial weight provide soft structure and insulation where needed. Its generous size allows it to be folded, rolled, or layered to support seated postures, relaxation, and recovery. The recycled wool blend offers a soft feel with durable construction designed to hold its shape through repeated use.",
+      "price": 48,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Recycled wool",
+          "textValue": "Recycled wool"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-recycled-wool-blanket.jpg",
+          "altText": "Recycled Wool Blanket",
+          "pageUrl": "https://www.manduka.com/products/recycled-wool-blanket",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:align-yoga-strap",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/align-yoga-strap",
+      "retrievedAt": "2026-12-12T14:31:08.289Z",
+      "name": "Align Yoga Strap",
+      "brand": "Manduka",
+      "modelNumber": "align-yoga-strap",
+      "categoryCode": "sports_outdoor",
+      "description": "Our high-performance strap modeled after the legendary design by BKS Iyengar built for slip-free support. Increase flexibility, open up tight muscles, and deepen your practice with the high-performance Align strap. Whether you're looking to sink into a stretch or nail an advanced bind, the Align strap with our proprietary buckle and secure interlock system is built to safely enhance form.",
+      "price": 20,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "243cm",
+          "textValue": "243cm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-align-yoga-strap.jpg",
+          "altText": "Align Yoga Strap",
+          "pageUrl": "https://www.manduka.com/products/align-yoga-strap",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:cotton-blanket",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/cotton-blanket",
+      "retrievedAt": "2026-12-12T14:31:08.542Z",
+      "name": "Cotton Blanket",
+      "brand": "Manduka",
+      "modelNumber": "cotton-blanket",
+      "categoryCode": "sports_outdoor",
+      "description": "The Cotton Blanket blends a soft hand-feel and versatile comfort in a diamond-weave design. Its substantial yet soft construction makes it ideal for layering into restorative practices, meditation, and at-home rituals. Generously sized for folding, draping, or wrapping, it provides lightweight warmth and supportive comfort wherever you unwind. The recycled Peruvian cotton blend brings softness, durability, and an elevated handcrafted quality designed to move easily between practice and everyday living. Made in Peru using recycled fibers.",
+      "price": 51,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Cotton",
+          "textValue": "Cotton"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-cotton-blanket.jpg",
+          "altText": "Cotton Blanket",
+          "pageUrl": "https://www.manduka.com/products/cotton-blanket",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:begin-yoga-mat-5mm",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/begin-yoga-mat-5mm",
+      "retrievedAt": "2026-12-12T14:31:08.834Z",
+      "name": "begin yoga mat 5mm",
+      "brand": "Manduka",
+      "modelNumber": "begin-yoga-mat-5mm",
+      "categoryCode": "sports_outdoor",
+      "description": "The Begin Mat offers soft, cushioned support in a lightweight design that’s easy to carry. A center alignment stripe provides a visual guide to help improve balance and positioning, while the reversible surface keeps setup simple, just unroll and practice. With a soft-touch feel and closed-cell construction that’s easy to clean, the Begin is ideal for home or studio. Made to encourage independence and ease, the Begin supports your yoga journey at any stage of life.",
+      "price": 62,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "5mm",
+          "textValue": "5mm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-begin-yoga-mat-5mm.jpg",
+          "altText": "begin yoga mat 5mm",
+          "pageUrl": "https://www.manduka.com/products/begin-yoga-mat-5mm",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:pro-travel-yoga-mat",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/pro-travel-yoga-mat",
+      "retrievedAt": "2026-12-12T14:31:09.112Z",
+      "name": "PRO Travel Yoga Mat 2mm",
+      "brand": "Manduka",
+      "modelNumber": "pro-travel-yoga-mat",
+      "categoryCode": "sports_outdoor",
+      "description": "The PRO Travel is a foldable, high-density mat designed to bring support wherever your practice takes you. Made with the same durable construction as the original PRO, it delivers floor-like stability and comfortable joint protection in a travel-friendly format. Use it over hotel carpets, shared studio mats, or retreat spaces for a clean, familiar foundation. Lightweight and easy to pack, it helps you keep your routine, no matter where you land. The only travel mat that supports inversions with confidence, it brings lasting premium performance on the go.",
+      "price": 74,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "2mm",
+          "textValue": "2mm"
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-pro-travel-yoga-mat.jpg",
+          "altText": "PRO Travel Yoga Mat 2mm",
+          "pageUrl": "https://www.manduka.com/products/pro-travel-yoga-mat",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:yogitoes-yoga-mat-towel",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/yogitoes-yoga-mat-towel",
+      "retrievedAt": "2026-12-12T14:31:09.514Z",
+      "name": "Yogitoes Hot Yoga Mat Towel",
+      "brand": "Manduka",
+      "modelNumber": "yogitoes-yoga-mat-towel",
+      "categoryCode": "sports_outdoor",
+      "description": "The Yogitoes Hot Yoga Mat Towel is built to perform in the heat. Its textured surface activates grip as moisture builds, while patented silicone nubs on the underside anchor it securely to your mat, no bunching, no slipping. Highly absorbent to keep you flowing through even the sweatiest classes, it layers seamlessly over any mat to add a high-performance grip surface. Durable enough for daily studio use and made from recycled materials, Yogitoes provides a dependable, sweat-ready foundation for your hot yoga practice.",
+      "price": 60,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "24\"",
+          "textValue": "24\""
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-yogitoes-yoga-mat-towel.jpg",
+          "altText": "Yogitoes Hot Yoga Mat Towel",
+          "pageUrl": "https://www.manduka.com/products/yogitoes-yoga-mat-towel",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    },
+    {
+      "externalKey": "manduka:lean-cork-yoga-block",
+      "sourceName": "Manduka",
+      "sourceUrl": "https://www.manduka.com/products/lean-cork-yoga-block",
+      "retrievedAt": "2026-12-12T14:31:09.976Z",
+      "name": "Cork Yoga Block Lean",
+      "brand": "Manduka",
+      "modelNumber": "lean-cork-yoga-block",
+      "categoryCode": "sports_outdoor",
+      "description": "The Cork Yoga Block Lean sets the standard for stability, offering a dense, grounded feel that supports reach in standing, seated, and balance-based poses. Its lower-profile design offers a more refined level of support, ideal for extending reach and moving closer to the floor with less reliance on height. Its substantial weight keeps placement steady without shifting, while the natural cork surface provides a reliable, slip-resistant grip. Contoured edges provide comfortable contact against the body.",
+      "price": 22,
+      "currency": "USD",
+      "facts": [
+        {
+          "attributeKey": "sport",
+          "name": "Sport / use case",
+          "valueType": "text",
+          "sourceText": "Yoga",
+          "textValue": "Yoga"
+        },
+        {
+          "attributeKey": "material",
+          "name": "Material",
+          "valueType": "text",
+          "sourceText": "Cork",
+          "textValue": "Cork"
+        },
+        {
+          "attributeKey": "size",
+          "name": "Size",
+          "valueType": "text",
+          "sourceText": "3\"",
+          "textValue": "3\""
+        }
+      ],
+      "images": [
+        {
+          "url": "/catalogue/closeout-sports-lean-cork-yoga-block.jpg",
+          "altText": "Cork Yoga Block Lean",
+          "pageUrl": "https://www.manduka.com/products/lean-cork-yoga-block",
+          "licenseCode": "ManufacturerProductImageReference",
+          "caption": "Product image published by the manufacturer on the product page.",
+          "isIllustrative": false
+        }
+      ]
+    }
+  ]
+}

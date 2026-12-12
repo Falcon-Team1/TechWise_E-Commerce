@@ -107,12 +107,17 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             .Include(item => item.ProductAsset).ThenInclude(asset => asset!.OwnershipPeriods)
             .Include(item => item.Seller)
             .Include(item => item.StatusEvents)
+            .Include(item => item.Photos)
             .Include(item => item.EvidenceSubmissions).ThenInclude(submission => submission.Items)
             .Include(item => item.EvidenceSubmissions).ThenInclude(submission => submission.Assessments)
             .Include(item => item.EligibilityAssessments).ThenInclude(assessment => assessment.EvidenceBasis)
             .Include(item => item.EligibilityAssessments).ThenInclude(assessment => assessment.OwnershipBasis)
             .Include(item => item.EligibilityAssessments).ThenInclude(assessment => assessment.ConditionBasis)
                 .ThenInclude(basis => basis.ConditionAssessment)
+            // Multiple collection includes in one statement multiply rows (cartesian explosion) and
+            // push LocalDB past the 30-second command timeout under test load. Split queries load
+            // each collection separately and keep listing detail responsive.
+            .AsSplitQuery()
             .FirstOrDefaultAsync(item => item.ResaleListingId == listingId, cancellationToken)
             .ConfigureAwait(false);
 
@@ -170,7 +175,9 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
                     assessment?.OutcomeCode,
                     assessment?.Detail,
                     assessment is not null,
-                    submission.Items.Select(item => item.EvidenceItemId).ToList());
+                    submission.Items.Select(item => item.EvidenceItemId).ToList(),
+                    submission.Items.Sum(item => item.OriginalSizeBytes ?? item.SizeBytes),
+                    submission.Items.Sum(item => item.SizeBytes));
             })
             .ToList();
 
@@ -218,6 +225,22 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
                 condition.ResolvedAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        var category = listing.ProductAsset?.Product?.Category;
+        var policy = CategoryMarketplacePolicy.For(category);
+
+        var acceptedEvidenceTypes = evidence
+            .Where(item => string.Equals(item.AssessmentOutcome, EvidenceAssessmentOutcomeCodes.Accepted, StringComparison.Ordinal))
+            .SelectMany(item => item.ItemTypes)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var evidenceChecklist = policy.RequiredEvidence
+            .Select(requirement => new CategoryEvidenceChecklistItem(
+                requirement.EvidenceTypeCode,
+                requirement.Label,
+                requirement.IsMandatory,
+                acceptedEvidenceTypes.Contains(requirement.EvidenceTypeCode)))
+            .ToList();
 
         var identifier = listing.ProductAsset?.Identifiers
             .OrderBy(item => item.RecordedAt)
@@ -289,7 +312,26 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             PriceHistory: priceHistory,
             AssetLifecycle: lifecycle,
             HasOpenBlockingCondition: hasOpenBlockingCondition,
-            BlockingConditions: blockingConditions);
+            BlockingConditions: blockingConditions,
+            SealConditionCode: listing.SealConditionCode,
+            ResaleAllowed: policy.ResaleAllowed,
+            RequiresSealedItem: policy.RequiresSealedItem,
+            CategoryEvidenceChecklist: evidenceChecklist,
+            Photos: listing.Photos
+                .OrderBy(photo => photo.DisplayOrder)
+                .Select(photo => new ListingPhotoSummary(
+                    photo.ListingPhotoId,
+                    photo.ResaleListingId,
+                    photo.FileName,
+                    photo.ContentType,
+                    photo.OriginalSizeBytes,
+                    photo.SizeBytes,
+                    photo.PixelWidth,
+                    photo.PixelHeight,
+                    photo.DisplayOrder,
+                    photo.CreatedAt,
+                    $"/api/v1/marketplace/listings/{photo.ResaleListingId}/photos/{photo.ListingPhotoId}/file"))
+                .ToList());
     }
 
     private static string? MaskIdentifier(string? value)
@@ -410,6 +452,33 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             return new ListingActionResult(null, "asset_not_found", "The product asset does not exist.");
         }
 
+        var policy = CategoryMarketplacePolicy.For(asset.Product?.Category);
+
+        if (!policy.ResaleAllowed)
+        {
+            return new ListingActionResult(
+                null,
+                "resale_not_supported",
+                "This category does not support second-life resale.");
+        }
+
+        var sealCondition = string.IsNullOrWhiteSpace(request.SealConditionCode)
+            ? SealConditionCodes.NotApplicable
+            : request.SealConditionCode.Trim();
+
+        if (!SealConditionCodes.All.Contains(sealCondition, StringComparer.Ordinal))
+        {
+            return new ListingActionResult(null, "invalid_seal_condition", "The seal condition is not recognised.");
+        }
+
+        if (policy.RequiresSealedItem && sealCondition != SealConditionCodes.Unopened)
+        {
+            return new ListingActionResult(
+                null,
+                "sealed_item_required",
+                "This category only accepts second-life listings of unopened, sealed items.");
+        }
+
         var activePeriod = await context.OwnershipPeriods
             .AsNoTracking()
             .FirstOrDefaultAsync(period => period.ProductAssetId == asset.ProductAssetId
@@ -461,6 +530,9 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             CurrencyCode = asset.Product?.CurrencyCode ?? "EGP",
             StatusCode = ListingStatusCodes.Draft,
             SellerConditionGradeCode = sellerGrade,
+            SealConditionCode = policy.RequiresSealedItem
+                ? SealConditionCodes.Unopened
+                : sealCondition,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -763,6 +835,7 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
                 FileName = request.FileName.Trim(),
                 ContentType = request.ContentType,
                 SizeBytes = request.SizeBytes,
+                OriginalSizeBytes = request.OriginalSizeBytes ?? request.SizeBytes,
                 StorageReference = request.StorageReference.Trim(),
                 Sha256 = request.Sha256,
                 UploadedAt = now
@@ -823,7 +896,9 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
                 null,
                 null,
                 IsAssessed: false,
-                submission.Items.Select(item => item.EvidenceItemId).ToList());
+                submission.Items.Select(item => item.EvidenceItemId).ToList(),
+                request.OriginalSizeBytes ?? request.SizeBytes,
+                request.SizeBytes);
         }).ConfigureAwait(false);
     }
 
@@ -895,7 +970,9 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             assessment.OutcomeCode,
             assessment.Detail,
             IsAssessed: true,
-            submission.Items.Select(item => item.EvidenceItemId).ToList());
+            submission.Items.Select(item => item.EvidenceItemId).ToList(),
+            submission.Items.Sum(item => item.OriginalSizeBytes ?? item.SizeBytes),
+            submission.Items.Sum(item => item.SizeBytes));
     }
 
     public async Task<EligibilityResult?> AssessEligibilityAsync(
@@ -905,7 +982,7 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
     {
         var listing = await context.ResaleListings
             .AsNoTracking()
-            .Include(item => item.ProductAsset).ThenInclude(asset => asset!.Product)
+            .Include(item => item.ProductAsset).ThenInclude(asset => asset!.Product).ThenInclude(product => product!.Category)
             .FirstOrDefaultAsync(item => item.ResaleListingId == listingId, cancellationToken)
             .ConfigureAwait(false);
 
@@ -914,8 +991,11 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             return null;
         }
 
+        var policy = CategoryMarketplacePolicy.For(listing.ProductAsset?.Product?.Category);
+
         var satisfied = new List<string>();
         var unmet = new List<string>();
+        var ineligible = false;
 
         var activePeriod = await context.OwnershipPeriods
             .AsNoTracking()
@@ -934,6 +1014,7 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
         else
         {
             unmet.Add("Seller is not the validated current owner.");
+            ineligible = true;
         }
 
         // A purchase made through TechWise checkout is a platform acquisition. The legacy channel
@@ -952,6 +1033,30 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
         else
         {
             unmet.Add("Product asset has no platform-origin acquisition record.");
+            ineligible = true;
+        }
+
+        if (!policy.ResaleAllowed)
+        {
+            unmet.Add("This category does not support second-life resale.");
+            ineligible = true;
+        }
+        else
+        {
+            satisfied.Add("The product's category supports second-life resale.");
+        }
+
+        if (policy.RequiresSealedItem)
+        {
+            if (listing.SealConditionCode == SealConditionCodes.Unopened)
+            {
+                satisfied.Add("The seller declared the item unopened and sealed, as this category requires.");
+            }
+            else
+            {
+                unmet.Add("This category only accepts unopened, sealed items.");
+                ineligible = true;
+            }
         }
 
         var blocked = await context.BlockingConditions
@@ -964,6 +1069,7 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
         if (blocked)
         {
             unmet.Add("An active blocking condition or dispute exists on the asset.");
+            ineligible = true;
         }
         else
         {
@@ -975,7 +1081,14 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
             .Where(assessment => assessment.EvidenceSubmission!.ResaleListingId == listing.ResaleListingId
                                  && !assessment.IsSuperseded
                                  && assessment.OutcomeCode == EvidenceAssessmentOutcomeCodes.Accepted)
-            .Select(assessment => new { assessment.EvidenceAssessmentId, assessment.EvidenceSubmissionId })
+            .Select(assessment => new
+            {
+                assessment.EvidenceAssessmentId,
+                assessment.EvidenceSubmissionId,
+                ItemTypes = assessment.EvidenceSubmission!.Items
+                    .Select(item => item.EvidenceTypeCode)
+                    .ToList()
+            })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -1002,6 +1115,34 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
         else
         {
             satisfied.Add("Submitted evidence has been assessed as accepted.");
+        }
+
+        var acceptedTypes = acceptedEvidence
+            .SelectMany(item => item.ItemTypes)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var requirement in policy.RequiredEvidence)
+        {
+            if (acceptedTypes.Contains(requirement.EvidenceTypeCode))
+            {
+                satisfied.Add($"Required evidence accepted: {requirement.Label}.");
+            }
+            else
+            {
+                unmet.Add($"Required evidence is missing or not accepted: {requirement.Label}.");
+            }
+        }
+
+        if (policy.RequiresConditionAssessment)
+        {
+            if (latestConditionAssessment is null)
+            {
+                unmet.Add("No current platform condition assessment has been recorded.");
+            }
+            else
+            {
+                satisfied.Add("A platform condition assessment is recorded.");
+            }
         }
 
         var now = timeProvider.GetUtcNow();
@@ -1061,9 +1202,7 @@ public sealed class MarketplaceService(TechWiseDbContext context, TimeProvider t
 
         var outcome = unmet.Count == 0
             ? EligibilityOutcomeCodes.Eligible
-            : unmet.Any(item => item.Contains("owner", StringComparison.OrdinalIgnoreCase)
-                                || item.Contains("platform-origin", StringComparison.OrdinalIgnoreCase)
-                                || item.Contains("blocking", StringComparison.OrdinalIgnoreCase))
+            : ineligible
                 ? EligibilityOutcomeCodes.Ineligible
                 : EligibilityOutcomeCodes.Incomplete;
 

@@ -10,7 +10,9 @@ public sealed record CommerceCartItem(
     int Quantity,
     string BrandName = "",
     string CategoryName = "",
-    string? ImageUrl = null);
+    string? ImageUrl = null,
+    Guid? ProductOfferId = null,
+    string? SupplierName = null);
 public sealed record CommerceCart(Guid CartId, IReadOnlyList<CommerceCartItem> Items, decimal TotalAmount, string CurrencyCode);
 public sealed record CommerceOrder(
     Guid OrderId,
@@ -31,7 +33,7 @@ public sealed record CheckoutResult(
     bool RequiresDeliveryConfirmation,
     bool Replayed);
 
-public record AddCartItemRequest(Guid ProductId, int Quantity = 1);
+public record AddCartItemRequest(Guid ProductId, int Quantity = 1, Guid? OfferId = null);
 
 /// <summary>Sets the absolute quantity of an existing cart line (1–20).</summary>
 public record UpdateCartItemRequest(int Quantity);

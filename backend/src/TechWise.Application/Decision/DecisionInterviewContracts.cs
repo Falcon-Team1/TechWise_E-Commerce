@@ -45,7 +45,9 @@ public sealed record RecommendationRequest(
     IReadOnlyList<Guid> CandidateProductIds,
     IReadOnlyDictionary<string, AnswerValue> Answers,
     decimal? BudgetMaximum = null,
-    string? CategoryCode = null);
+    string? CategoryCode = null,
+    IReadOnlyList<InterviewQuestion>? Questions = null,
+    IReadOnlyList<Guid>? CandidateAssetIds = null);
 
 public sealed record RecommendationExplanation(
     string Summary,
