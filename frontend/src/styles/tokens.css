@@ -2,9 +2,13 @@
    TechWise design tokens
 
    Identity (docs/FRONTEND_FOUNDATION.md): monochrome rationalism — near-black
-   ink on off-white, hairline borders, generous whitespace. Colour is semantic
-   only: green success, amber caution, red failure, blue information. There is
-   no decorative colour and no dark theme (`color-scheme: light`).
+   ink on off-white, hairline borders, generous whitespace. Black, white and
+   grey stay dominant; one restrained petrol-teal accent marks the primary
+   action, the selected/active state, and the focus ring.
+
+   Themes: `:root` is the light theme. `[data-theme='dark']` overrides the same
+   semantic tokens. `data-theme` is resolved and written to <html> before first
+   paint by the inline script in index.html, then kept in sync by ThemeProvider.
    ========================================================================== */
 
 @font-face {
@@ -40,14 +44,21 @@
   --gold-500: #a1a1aa;
   --gold-050: #f4f4f5;
 
+  /* The one decorative colour. Muted petrol marks action, selection and focus
+     only; it never tints a surface or replaces a semantic status colour. */
+  --accent: #355e5a;
+  --accent-hover: #2a4b48;
+  --accent-active: #223d3a;
+  --accent-soft: #e9f0ee;
+  --accent-line: #c3d4d0;
+  --accent-ink: #22403c;
+
   /* Action and emphasis aliases used by shared primitives */
-  --primary: #0a0a0a;
-  --primary-hover: #26262a;
-  --primary-active: #000000;
-  --primary-soft: #f0f0f2;
-  --accent: #0a0a0a;
-  --accent-ink: #3f3f46;
-  --accent-soft: #f4f4f5;
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-active: var(--accent-active);
+  --primary-soft: var(--accent-soft);
+  --on-primary: #ffffff;
 
   /* Surfaces and text */
   --bg: #f7f7f8;
@@ -116,6 +127,8 @@
   /* Motion — restrained and always overridable */
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --duration: 150ms;
+  --duration-fast: 120ms;
+  --duration-page: 220ms;
 
   /* Layering */
   --z-header: 60;
@@ -124,10 +137,59 @@
   --z-drawer: 95;
   --z-toast: 120;
 
-  /* Focus — high-contrast ink ring with offset, never the browser default */
-  --focus: #0a0a0a;
+  /* Focus — high-contrast accent ring with offset, never the browser default */
+  --focus: var(--accent);
   --focus-width: 2px;
   --focus-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ dark */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --accent: #8ea9a2;
+  --accent-hover: #a7beb8;
+  --accent-active: #c2d4cf;
+  --accent-soft: #1b2927;
+  --accent-line: #334743;
+  --accent-ink: #d9e6e2;
+
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-active: var(--accent-active);
+  --primary-soft: var(--accent-soft);
+  --on-primary: #10201e;
+
+  --bg: #0b0b0c;
+  --surface: #121214;
+  --surface-2: #18181b;
+  --surface-3: #222226;
+  --ink: #f4f4f5;
+  --ink-2: #c4c4c9;
+  --ink-3: #a1a1aa;
+  --line: #2a2a30;
+  --line-2: #212127;
+  --dark: #101012;
+  --dark-2: #18181b;
+  --on-dark: #f4f4f5;
+  --on-dark-muted: #a1a1aa;
+
+  --success: #4ade80;
+  --success-bg: #0e2a19;
+  --success-line: #1d4a2c;
+  --warning: #fbbf24;
+  --warning-bg: #2a2110;
+  --warning-line: #4a3a18;
+  --danger: #f87171;
+  --danger-bg: #2a1214;
+  --danger-line: #4a2226;
+  --info: #60a5fa;
+  --info-bg: #101f33;
+  --info-line: #1e3a5f;
+
+  --shadow-1: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 1px -1px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 20px 48px -16px rgba(0, 0, 0, 0.8), 0 4px 12px -4px rgba(0, 0, 0, 0.6);
 }
 
 @media (max-width: 1180px) {

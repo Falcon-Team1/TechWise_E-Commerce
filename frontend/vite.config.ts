@@ -20,7 +20,22 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
-    sourcemap: true,
+    // Public production builds must not ship source maps (see Phase 1 of the implementation plan).
+    // Use `vite build --mode development` or the dev server when readable output is needed locally.
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Keep the long-lived framework code in its own chunk so page chunks stay small.
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
   },
   test: {
     environment: "jsdom",

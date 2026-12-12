@@ -4,10 +4,6 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using TechWise.Application.Abstractions.Ai;
-using TechWise.Application.Catalog;
-using TechWise.Application.Search;
-using AbstractionsAi = TechWise.Application.Abstractions.Ai;
-using SearchAi = TechWise.Application.Search;
 
 namespace TechWise.Infrastructure.Ai;
 
@@ -21,7 +17,7 @@ namespace TechWise.Infrastructure.Ai;
 /// returned to the browser, or written to the database.
 /// </para>
 /// </summary>
-public sealed class AiInterpretationService : IAiInterpretationService, IAiRequirementInterpreter
+public sealed class AiInterpretationService : IAiInterpretationService
 {
     private const string DefaultBaseUrl = "https://api.openai.com/v1/";
     private const string OpenRouterBaseUrl = "https://openrouter.ai/api/v1/";
@@ -42,87 +38,33 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
 
     public string ProviderName => _options.Provider ?? "Not configured";
 
+    public string ModelName => _options.Model ?? ProviderName;
+
     public bool IsConfigured => _options.IsConfigured;
 
-    public TimeSpan Timeout =>
+    private TimeSpan Timeout =>
         TimeSpan.FromSeconds(_options.TimeoutSeconds <= 0 ? 10 : _options.TimeoutSeconds);
-
-    public async Task<AbstractionsAi.AiRequirementSuggestion?> SuggestRequirementsAsync(
-        string text,
-        CancellationToken cancellationToken = default)
-    {
-        var suggestion = await SuggestCoreAsync(text, cancellationToken).ConfigureAwait(false);
-
-        return suggestion is null
-            ? null
-            : new AbstractionsAi.AiRequirementSuggestion(
-                suggestion.Requirements,
-                suggestion.InterpretedTerms,
-                suggestion.Confidence,
-                suggestion.ProviderLabel);
-    }
-
-    async Task<SearchAi.AiRequirementSuggestion?> IAiRequirementInterpreter.SuggestRequirementsAsync(
-        string text,
-        CancellationToken cancellationToken) => await SuggestCoreAsync(text, cancellationToken).ConfigureAwait(false);
-
-    private async Task<SearchAi.AiRequirementSuggestion?> SuggestCoreAsync(
-        string text,
-        CancellationToken cancellationToken)
-    {
-        if (!IsConfigured || string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        const string systemPrompt =
-            "You extract structured shopping requirements from a customer sentence. " +
-            "Return JSON only, no prose, with this shape: " +
-            "{\"requirements\":{\"category\":string|null,\"brand\":string|null,\"minPrice\":number|null," +
-            "\"maxPrice\":number|null,\"minRamGb\":number|null,\"minStorageGb\":number|null," +
-            "\"minGpuTier\":number|null,\"minResolutionWidth\":number|null,\"minRefreshHz\":number|null," +
-            "\"minBatteryWh\":number|null,\"maxWeightKg\":number|null,\"requiresNoiseCancelling\":boolean|null," +
-            "\"attributeConstraints\":[{\"attributeCode\":string,\"minValue\":number|null,\"maxValue\":number|null," +
-            "\"booleanValue\":boolean|null,\"textValue\":string|null,\"operator\":string|null}]}," +
-            "\"interpretedTerms\":[string],\"confidence\":number,\"providerLabel\":string}. " +
-            "Only include values the sentence actually supports. Never invent a specification, price, or brand.";
-
-        // Reasoning models can spend several hundred tokens on their hidden reasoning before the
-        // answer, so the output budget must leave room for the JSON body as well.
-        var content = await CompleteChatAsync(systemPrompt, text, maxTokens: 1200, temperature: 0.1, cancellationToken)
-            .ConfigureAwait(false);
-
-        return content is null ? null : ParseAiResponse(content, ProviderName);
-    }
-
-    public Task<string?> ExplainDecisionAsync(string context, CancellationToken cancellationToken = default)
-    {
-        if (!IsConfigured || string.IsNullOrWhiteSpace(context))
-        {
-            return Task.FromResult<string?>(null);
-        }
-
-        const string systemPrompt =
-            "You explain a purchase recommendation that was already computed by a deterministic engine. " +
-            "Use only the supplied facts. Never invent prices, specifications, availability, compatibility, or " +
-            "ownership. Keep the answer under 120 words and write it in plain, friendly language.";
-
-        return CompleteChatAsync(systemPrompt, context, maxTokens: 900, temperature: 0.3, cancellationToken);
-    }
 
     public async Task<string?> CompleteAsync(
         string systemPrompt,
         string userPrompt,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int? maxTokens = null,
+        double? temperature = null)
     {
         if (!IsConfigured || string.IsNullOrWhiteSpace(userPrompt))
         {
             return null;
         }
 
-        // Question re-wording and recommendation explanations both return JSON after a potentially
-        // long reasoning phase. Leave enough room that the JSON is never cut off mid-object.
-        return await CompleteChatAsync(systemPrompt, userPrompt, maxTokens: 2000, temperature: 0.2, cancellationToken)
+        // JSON answer, question wording and grounded recommendations all follow a potentially long
+        // reasoning phase. Leave enough room that the JSON is never cut off mid-object.
+        return await CompleteChatAsync(
+                systemPrompt,
+                userPrompt,
+                maxTokens: maxTokens is > 0 ? maxTokens.Value : 2000,
+                temperature: temperature ?? 0.2,
+                cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -150,6 +92,13 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
         var client = _httpClientFactory.CreateClient("TechWiseAi");
         client.Timeout = Timeout;
 
+        // Three retries each honouring the per-request timeout can outlive the browser's search
+        // budget. Cap the whole attempt sequence so the deterministic fallback still returns while
+        // the shopper is waiting, even when the provider is rate-limited.
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        budget.CancelAfter(TimeSpan.FromSeconds(30));
+        var attemptToken = budget.Token;
+
         var endpoint = ResolveEndpoint();
         var payloadObject = new Dictionary<string, object?>
         {
@@ -169,7 +118,7 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
             // reasoning and return null content. A bounded reasoning allowance keeps latency and
             // token use predictable while leaving room for the JSON answer. Non-reasoning models
             // ignore this hint.
-            payloadObject["reasoning"] = new { max_tokens = 256 };
+            payloadObject["reasoning"] = new { max_tokens = _options.ReasoningMaxTokens };
         }
 
         var payload = JsonSerializer.Serialize(payloadObject);
@@ -199,8 +148,8 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
                     }
                 }
 
-                using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
-                var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                using var response = await client.SendAsync(request, attemptToken).ConfigureAwait(false);
+                var body = await response.Content.ReadAsStringAsync(attemptToken).ConfigureAwait(false);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -222,7 +171,7 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
                             attempt,
                             maxAttempts);
 
-                        await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+                        await Task.Delay(delay, attemptToken).ConfigureAwait(false);
                         continue;
                     }
 
@@ -262,7 +211,7 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
             }
             catch (OperationCanceledException)
             {
-                _logger.LogWarning("AI provider {Provider} timed out.", ProviderName);
+                _logger.LogWarning("AI provider {Provider} timed out or exhausted its total budget.", ProviderName);
                 return null;
             }
             catch (HttpRequestException exception) when (attempt < maxAttempts)
@@ -274,7 +223,7 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
                     attempt,
                     maxAttempts);
 
-                await Task.Delay(TimeSpan.FromMilliseconds(150 * attempt), cancellationToken).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromMilliseconds(150 * attempt), attemptToken).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
@@ -335,157 +284,4 @@ public sealed class AiInterpretationService : IAiInterpretationService, IAiRequi
         string.Equals(_options.Provider, "openrouter", StringComparison.OrdinalIgnoreCase)
         || string.Equals(_options.Provider, "open-router", StringComparison.OrdinalIgnoreCase);
 
-    private static SearchAi.AiRequirementSuggestion? ParseAiResponse(string content, string providerLabel)
-    {
-        try
-        {
-            var jsonText = ExtractJson(content);
-            using var document = JsonDocument.Parse(jsonText);
-            var root = document.RootElement;
-
-            StructuredRequirements? requirements = null;
-
-            if (root.TryGetProperty("requirements", out var requirementsElement))
-            {
-                requirements = ParseRequirements(requirementsElement);
-            }
-
-            var interpretedTerms = new List<string>();
-
-            if (root.TryGetProperty("interpretedTerms", out var termsElement)
-                && termsElement.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var term in termsElement.EnumerateArray())
-                {
-                    var value = term.GetString();
-
-                    if (!string.IsNullOrWhiteSpace(value))
-                    {
-                        interpretedTerms.Add(value);
-                    }
-                }
-            }
-
-            double? confidence = null;
-
-            if (root.TryGetProperty("confidence", out var confidenceElement)
-                && confidenceElement.TryGetDouble(out var parsedConfidence))
-            {
-                confidence = parsedConfidence;
-            }
-
-            // The provider label is a backend fact, never model output: the model must not be able
-            // to claim a different provider or an AI-vs-deterministic status.
-            return new SearchAi.AiRequirementSuggestion(requirements, interpretedTerms, confidence, providerLabel);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-        catch (InvalidOperationException)
-        {
-            return null;
-        }
-    }
-
-    private static StructuredRequirements? ParseRequirements(JsonElement element)
-    {
-        if (element.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
-
-        var constraints = new List<AttributeConstraint>();
-
-        if (element.TryGetProperty("attributeConstraints", out var constraintsElement)
-            && constraintsElement.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var constraint in constraintsElement.EnumerateArray())
-            {
-                if (!constraint.TryGetProperty("attributeCode", out var codeElement))
-                {
-                    continue;
-                }
-
-                var code = codeElement.GetString();
-
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    continue;
-                }
-
-                constraints.Add(new AttributeConstraint(
-                    code,
-                    ReadDecimal(constraint, "minValue"),
-                    ReadDecimal(constraint, "maxValue"),
-                    ReadBoolean(constraint, "booleanValue"),
-                    IsInferred: true,
-                    ReadString(constraint, "textValue"),
-                    ReadString(constraint, "operator")));
-            }
-        }
-
-        return new StructuredRequirements
-        {
-            CategoryCode = ReadString(element, "category"),
-            Brand = ReadString(element, "brand"),
-            MinPrice = ReadDecimal(element, "minPrice"),
-            MaxPrice = ReadDecimal(element, "maxPrice"),
-            MinRamGb = ReadDecimal(element, "minRamGb"),
-            MinStorageGb = ReadDecimal(element, "minStorageGb"),
-            MinGpuTier = ReadDecimal(element, "minGpuTier"),
-            MinResolutionWidth = ReadDecimal(element, "minResolutionWidth"),
-            MinRefreshHz = ReadDecimal(element, "minRefreshHz"),
-            MinBatteryWh = ReadDecimal(element, "minBatteryWh"),
-            MaxWeightKg = ReadDecimal(element, "maxWeightKg"),
-            RequiresNoiseCancelling = ReadBoolean(element, "requiresNoiseCancelling"),
-            AttributeConstraints = constraints
-        };
-    }
-
-    private static string? ReadString(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
-
-    private static decimal? ReadDecimal(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value)
-        && value.ValueKind == JsonValueKind.Number
-        && value.TryGetDecimal(out var parsed)
-            ? parsed
-            : null;
-
-    private static bool? ReadBoolean(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value)
-        && (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False)
-            ? value.GetBoolean()
-            : null;
-
-    private static string ExtractJson(string content)
-    {
-        var fenceIndex = content.IndexOf("```", StringComparison.Ordinal);
-
-        if (fenceIndex >= 0)
-        {
-            var afterFence = content[(fenceIndex + 3)..];
-            var languageEnd = afterFence.IndexOf('\n');
-
-            if (languageEnd >= 0)
-            {
-                afterFence = afterFence[(languageEnd + 1)..];
-            }
-
-            var endFence = afterFence.IndexOf("```", StringComparison.Ordinal);
-
-            if (endFence >= 0)
-            {
-                return afterFence[..endFence].Trim();
-            }
-        }
-
-        var start = content.IndexOf('{');
-        var end = content.LastIndexOf('}');
-
-        return start >= 0 && end > start ? content[start..(end + 1)] : content.Trim();
-    }
 }

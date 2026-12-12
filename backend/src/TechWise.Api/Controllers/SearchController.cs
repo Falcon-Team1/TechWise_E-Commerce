@@ -28,6 +28,27 @@ public sealed class SearchController(ISearchService search) : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>
+    /// Re-runs a search after the shopper cleared or edited the interpreted filters. Only structured
+    /// requirements are accepted, so an edited interpretation still runs through typed SQL filtering
+    /// and is never re-interpreted as prose.
+    /// </summary>
+    [HttpPost("refine")]
+    [ProducesResponseType<SearchResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<SearchResponse>> Refine(
+        [FromBody] RefineSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request?.Requirements is null)
+        {
+            return BadRequest();
+        }
+
+        var response = await search.RefineAsync(request, cancellationToken);
+        return Ok(response);
+    }
+
     /// <summary>Exposes the interpretation alone, so the UI can show what the backend understood.</summary>
     [HttpPost("interpret")]
     [ProducesResponseType<RequirementInterpretation>(StatusCodes.Status200OK)]

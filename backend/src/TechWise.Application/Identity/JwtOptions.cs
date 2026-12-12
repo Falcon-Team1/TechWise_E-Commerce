@@ -23,8 +23,11 @@ public sealed class JwtOptions
     /// <summary>HMAC signing secret. Never logged, never returned.</summary>
     public string? SigningKey { get; set; }
 
-    /// <summary>Access-token lifetime in minutes.</summary>
-    public int LifetimeMinutes { get; set; } = 120;
+    /// <summary>
+    /// Access-token lifetime in minutes. Kept short because the browser holds a bearer token; the
+    /// refresh token rotates and is revoked on logout, password reset, or reuse.
+    /// </summary>
+    public int LifetimeMinutes { get; set; } = 15;
 
     public bool HasSigningKey => !string.IsNullOrWhiteSpace(SigningKey);
 

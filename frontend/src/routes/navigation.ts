@@ -47,6 +47,7 @@ export const footerColumns: FooterColumn[] = [
     heading: 'Account',
     links: [
       { to: '/sign-in', label: 'Sign in' },
+      { to: '/account', label: 'Preferences and saved work' },
       { to: '/cart', label: 'Cart' },
       { to: '/orders', label: 'Orders and receipts' },
       { to: '/own', label: 'My products' },
@@ -56,7 +57,7 @@ export const footerColumns: FooterColumn[] = [
   {
     heading: 'Learn',
     links: [
-      { to: '/onboarding', label: 'How TechWise works' },
+      { to: '/hardware', label: 'Browse the catalogue' },
       { to: '/compare', label: 'How comparison works' },
       { to: '/credits', label: 'Data sources' },
     ],

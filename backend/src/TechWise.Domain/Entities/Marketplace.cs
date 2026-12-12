@@ -21,6 +21,12 @@ public class ResaleListing
     /// <summary>Seller-declared condition. Never presented as a platform assessment (BR-09).</summary>
     public string SellerConditionGradeCode { get; set; } = ConditionGradeCodes.NotAssessed;
 
+    /// <summary>
+    /// Seller-declared packaging state. Consumption-sensitive categories accept only
+    /// <see cref="SealConditionCodes.Unopened"/>.
+    /// </summary>
+    public string SealConditionCode { get; set; } = SealConditionCodes.NotApplicable;
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset? SubmittedAt { get; set; }
@@ -33,6 +39,30 @@ public class ResaleListing
     public ICollection<ListingEligibilityAssessment> EligibilityAssessments { get; set; } = [];
     public ICollection<PriceRecord> PriceRecords { get; set; } = [];
     public ICollection<EvidenceSubmission> EvidenceSubmissions { get; set; } = [];
+    public ICollection<ListingPhoto> Photos { get; set; } = [];
+}
+
+/// <summary>
+/// A seller-selected public photo for one listing. Public only when the listing is live; private
+/// evidence and ownership documents are never stored here. Bytes live in the local demo database
+/// and were re-encoded by the server to remove metadata and bound the size.
+/// </summary>
+public class ListingPhoto
+{
+    public Guid ListingPhotoId { get; set; } = Guid.CreateVersion7();
+    public Guid ResaleListingId { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = "image/jpeg";
+    public long OriginalSizeBytes { get; set; }
+    public long SizeBytes { get; set; }
+    public int PixelWidth { get; set; }
+    public int PixelHeight { get; set; }
+    public string Sha256 { get; set; } = string.Empty;
+    public int DisplayOrder { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public byte[] Content { get; set; } = [];
+
+    public ResaleListing? ResaleListing { get; set; }
 }
 
 /// <summary>RL-29 ListingStatusEvent — append-only listing state history.</summary>

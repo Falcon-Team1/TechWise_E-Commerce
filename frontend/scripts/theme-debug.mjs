@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({headless:true});
+const p = await b.newPage({viewport:{width:1440,height:900}});
+const errs=[];
+p.on("pageerror",e=>errs.push("pageerror: "+e.message));
+p.on("console",m=>{if(m.type()==="error")errs.push("console: "+m.text())});
+await p.goto("http://localhost:5173/home",{waitUntil:"networkidle"});
+await p.waitForTimeout(1500);
+const text = (await p.locator("body").innerText()).slice(0,800);
+console.log(JSON.stringify({text, errs, buttons: await p.locator("button").allInnerTexts()}, null, 2));
+await p.screenshot({path:"D:/Projects/DEPI-Round5-Project/TechWise Web Application/docs/agent-progress/demo-sprint/theme-debug.png", fullPage:true});
+await b.close();

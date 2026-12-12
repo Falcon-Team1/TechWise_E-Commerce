@@ -45,7 +45,7 @@ public sealed class CheckoutResaleTests(SqlServerFixture fixture)
     private async Task<string> FirstProductIdAsync()
     {
         using var catalogue = JsonDocument.Parse(
-            await fixture.Client.GetStringAsync("/api/v1/catalog/products?page=1&pageSize=1"));
+            await fixture.Client.GetStringAsync("/api/v1/catalog/products?category=laptops&page=1&pageSize=1"));
 
         return catalogue.RootElement.GetProperty("items")[0]
             .GetProperty("product").GetProperty("productId").GetString()!;
@@ -101,6 +101,41 @@ public sealed class CheckoutResaleTests(SqlServerFixture fixture)
             asset => asset.GetProperty("productId").GetString() == productId);
     }
 
+    /// <summary>
+    /// Satisfies the electronics category policy introduced in Phase 9: item and serial
+    /// photographs must be accepted, and a platform condition assessment must exist.
+    /// </summary>
+    private async Task SubmitElectronicsEvidenceAsync(string listingId, string sellerToken, string reviewerToken)
+    {
+        foreach (var evidenceType in new[] { "ItemPhoto", "SerialPhoto" })
+        {
+            var evidence = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
+            {
+                evidenceTypeCode = evidenceType,
+                fileName = $"{evidenceType}.jpg",
+                contentType = "image/jpeg",
+                sizeBytes = 2048,
+                storageReference = $"test://{evidenceType}.jpg"
+            });
+            Assert.Equal(HttpStatusCode.Created, evidence.StatusCode);
+            var evidenceId = (await ReadAsync(evidence)).GetProperty("evidenceSubmissionId").GetString()!;
+
+            var assessment = await SendAsync(
+                HttpMethod.Post,
+                $"/api/v1/marketplace/listings/{listingId}/evidence/{evidenceId}/assessment",
+                reviewerToken,
+                new { outcomeCode = "Accepted", detail = "Evidence matches the platform checkout." });
+            Assert.Equal(HttpStatusCode.OK, assessment.StatusCode);
+        }
+
+        var condition = await SendAsync(
+            HttpMethod.Post,
+            $"/api/v1/marketplace/listings/{listingId}/condition",
+            reviewerToken,
+            new { gradeCode = "Good", detail = "Physical condition reviewed against the submitted photographs." });
+        Assert.Equal(HttpStatusCode.OK, condition.StatusCode);
+    }
+
     [Fact]
     public async Task Failed_checkout_creates_no_ownership()
     {
@@ -127,34 +162,20 @@ public sealed class CheckoutResaleTests(SqlServerFixture fixture)
             title = "Checkout-to-resale regression",
             askingPrice = 12000m
         });
-        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        Assert.True(
+            create.StatusCode == HttpStatusCode.Created,
+            $"create failed: {create.StatusCode} {await create.Content.ReadAsStringAsync()}");
         var listingId = (await ReadAsync(create)).GetProperty("resaleListingId").GetString()!;
 
         var submit = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/submit", sellerToken);
         Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
-
-        var evidence = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
-        {
-            evidenceTypeCode = "Receipt",
-            fileName = "checkout-receipt.pdf",
-            contentType = "application/pdf",
-            sizeBytes = 2048,
-            storageReference = "test://checkout-receipt.pdf"
-        });
-        Assert.Equal(HttpStatusCode.Created, evidence.StatusCode);
-        var evidenceId = (await ReadAsync(evidence)).GetProperty("evidenceSubmissionId").GetString()!;
 
         var reviewerEmail = $"checkout.reviewer.{Guid.NewGuid():N}@techwise.test";
         var (_, reviewerId) = await fixture.RegisterAsync(reviewerEmail);
         await fixture.GrantRoleAsync(reviewerId, SqlServerFixture.RoleReviewer);
         var reviewerToken = await fixture.SignInAsync(reviewerEmail);
 
-        var assessment = await SendAsync(
-            HttpMethod.Post,
-            $"/api/v1/marketplace/listings/{listingId}/evidence/{evidenceId}/assessment",
-            reviewerToken,
-            new { outcomeCode = "Accepted", detail = "Receipt matches the platform checkout." });
-        Assert.Equal(HttpStatusCode.OK, assessment.StatusCode);
+        await SubmitElectronicsEvidenceAsync(listingId, sellerToken, reviewerToken);
 
         var eligibility = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/eligibility", reviewerToken);
         Assert.Equal(HttpStatusCode.OK, eligibility.StatusCode);
@@ -191,29 +212,12 @@ public sealed class CheckoutResaleTests(SqlServerFixture fixture)
             HttpStatusCode.OK,
             (await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/submit", sellerToken)).StatusCode);
 
-        var evidence = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
-        {
-            evidenceTypeCode = "Receipt",
-            fileName = "receipt.pdf",
-            contentType = "application/pdf",
-            sizeBytes = 2048,
-            storageReference = "test://receipt.pdf"
-        });
-        Assert.Equal(HttpStatusCode.Created, evidence.StatusCode);
-        var evidenceId = (await ReadAsync(evidence)).GetProperty("evidenceSubmissionId").GetString()!;
-
         var reviewerEmail = $"exploit.reviewer.{Guid.NewGuid():N}@techwise.test";
         var (_, reviewerId) = await fixture.RegisterAsync(reviewerEmail);
         await fixture.GrantRoleAsync(reviewerId, SqlServerFixture.RoleReviewer);
         var reviewerToken = await fixture.SignInAsync(reviewerEmail);
 
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await SendAsync(
-                HttpMethod.Post,
-                $"/api/v1/marketplace/listings/{listingId}/evidence/{evidenceId}/assessment",
-                reviewerToken,
-                new { outcomeCode = "Accepted", detail = "Receipt matches the platform checkout." })).StatusCode);
+        await SubmitElectronicsEvidenceAsync(listingId, sellerToken, reviewerToken);
 
         Assert.Equal(
             HttpStatusCode.OK,
@@ -268,7 +272,11 @@ public sealed class CheckoutResaleTests(SqlServerFixture fixture)
         // The listing was not transferred: it is still live, the seller still owns the asset,
         // and the attacker still cannot read it.
         var listing = await SendAsync(HttpMethod.Get, $"/api/v1/marketplace/listings/{listingId}", sellerToken);
-        Assert.Equal("Active", (await ReadAsync(listing)).GetProperty("statusCode").GetString());
+        var listingBody = await ReadAsync(listing);
+        Assert.True(
+            listingBody.TryGetProperty("statusCode", out var listingStatus),
+            $"listing detail failed: {listing.StatusCode} {listingBody}");
+        Assert.Equal("Active", listingStatus.GetString());
 
         var sellerAsset = await SendAsync(HttpMethod.Get, $"/api/v1/ownership/assets/{assetId}", sellerToken);
         Assert.Equal(HttpStatusCode.OK, sellerAsset.StatusCode);

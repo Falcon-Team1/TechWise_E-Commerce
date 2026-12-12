@@ -116,6 +116,27 @@ public static class ConditionGradeCodes
     };
 }
 
+/// <summary>Condition vocabulary used by observed supplier offers.</summary>
+public static class OfferConditionCodes
+{
+    public const string New = "New";
+    public const string Used = "Used";
+    public const string Refurbished = "Refurbished";
+    public const string Unknown = "Unknown";
+
+    public static IReadOnlyList<string> All { get; } = [New, Used, Refurbished, Unknown];
+}
+
+/// <summary>Availability vocabulary for observed supplier offers.</summary>
+public static class OfferAvailabilityCodes
+{
+    public const string Available = "Available";
+    public const string Unavailable = "Unavailable";
+    public const string Unknown = "Unknown";
+
+    public static IReadOnlyList<string> All { get; } = [Available, Unavailable, Unknown];
+}
+
 public static class ProductSourceTypeCodes
 {
     public const string Manufacturer = "Manufacturer";
@@ -270,14 +291,31 @@ public static class EvidenceTypeCodes
     public const string Receipt = "Receipt";
     public const string SerialPhoto = "SerialPhoto";
     public const string DevicePhoto = "DevicePhoto";
+    public const string ItemPhoto = "ItemPhoto";
     public const string DiagnosticReport = "DiagnosticReport";
     public const string OwnershipDocument = "OwnershipDocument";
+    public const string ExpiryOrBatch = "ExpiryOrBatch";
+    public const string EditionOrFormat = "EditionOrFormat";
     public const string Other = "Other";
 
     public static IReadOnlyList<string> All { get; } =
     [
-        Receipt, SerialPhoto, DevicePhoto, DiagnosticReport, OwnershipDocument, Other
+        Receipt, SerialPhoto, DevicePhoto, ItemPhoto, DiagnosticReport, OwnershipDocument,
+        ExpiryOrBatch, EditionOrFormat, Other
     ];
+}
+
+/// <summary>
+/// Declared packaging state for a listing. Consumption-sensitive categories (for example cosmetics)
+/// accept resale only when the item is still unopened.
+/// </summary>
+public static class SealConditionCodes
+{
+    public const string NotApplicable = "NotApplicable";
+    public const string Unopened = "Unopened";
+    public const string Opened = "Opened";
+
+    public static IReadOnlyList<string> All { get; } = [NotApplicable, Unopened, Opened];
 }
 
 public static class EvidencePurposeCodes
@@ -320,4 +358,111 @@ public static class DecisionRecommendationCodes
     public const string Retain = "Retain";
 
     public static IReadOnlyList<string> All { get; } = [Buy, Upgrade, Resell, Retain];
+}
+
+/// <summary>
+/// Value types an <see cref="AttributeDefinition"/> may declare. <c>Enum</c> is recognised even
+/// though the earliest seed used <c>text</c> for enum-like attributes, because allowed values were
+/// already stored in <see cref="AttributeAllowedValue"/>.
+/// </summary>
+public static class AttributeValueTypeCodes
+{
+    public const string Text = "text";
+    public const string Number = "number";
+    public const string Boolean = "boolean";
+    public const string Enum = "enum";
+
+    public static IReadOnlyList<string> All { get; } = [Text, Number, Boolean, Enum];
+
+    public static string Normalise(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        Number => Number,
+        Boolean => Boolean,
+        Enum => Enum,
+        _ => Text
+    };
+}
+
+/// <summary>
+/// Presentation types for a browse facet. These are hints for the UI; filtering always validates the
+/// submitted value against the attribute's value type and recorded facts.
+/// </summary>
+public static class AttributeFacetTypeCodes
+{
+    public const string Range = "Range";
+    public const string MultiSelect = "MultiSelect";
+    public const string Toggle = "Toggle";
+    public const string None = "None";
+
+    public static IReadOnlyList<string> All { get; } = [Range, MultiSelect, Toggle, None];
+
+    /// <summary>Derives the safe default facet type from the declared value type.</summary>
+    public static string FromValueType(string? valueTypeCode, bool isFilterable = true)
+    {
+        if (!isFilterable)
+        {
+            return None;
+        }
+
+        return AttributeValueTypeCodes.Normalise(valueTypeCode) switch
+        {
+            AttributeValueTypeCodes.Number => Range,
+            AttributeValueTypeCodes.Boolean => Toggle,
+            AttributeValueTypeCodes.Enum => MultiSelect,
+            _ => MultiSelect
+        };
+    }
+}
+
+/// <summary>
+/// Declared category capabilities. They are explicit rather than inferred from product facts, so a
+/// category can say "this question does not apply" instead of reporting a misleading Unknown.
+/// </summary>
+public static class CategoryCapabilityDefaults
+{
+    /// <summary>Categories whose products can have accessories or interoperation assertions.</summary>
+    private static readonly HashSet<string> CompatibilityCategories =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "laptops", "smartphones", "headphones", "monitors", "tablets"
+        };
+
+    /// <summary>Durable goods whose physical condition can be graded in the second-life market.</summary>
+    private static readonly HashSet<string> GradeableCategories =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "laptops", "smartphones", "headphones", "monitors", "tablets",
+            "washing_machines", "clothing", "furniture"
+        };
+
+    /// <summary>Products that carry a manufacturer serial number worth capturing as evidence.</summary>
+    private static readonly HashSet<string> SerialEvidenceCategories =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "laptops", "smartphones", "headphones", "monitors", "tablets", "washing_machines"
+        };
+
+    public static bool SupportsCompatibility(string? categoryCode) =>
+        categoryCode is not null && CompatibilityCategories.Contains(categoryCode);
+
+    public static bool SupportsConditionGrading(string? categoryCode) =>
+        categoryCode is not null && GradeableCategories.Contains(categoryCode);
+
+    public static bool SupportsSerialEvidence(string? categoryCode) =>
+        categoryCode is not null && SerialEvidenceCategories.Contains(categoryCode);
+
+    /// <summary>Only consumable cosmetics currently declare an expiry or shelf life.</summary>
+    public static bool SupportsExpiryOrShelfLife(string? categoryCode) =>
+        string.Equals(categoryCode, "beauty", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Books carry an edition/format that a resale listing must state.</summary>
+    public static bool SupportsEditionOrFormat(string? categoryCode) =>
+        string.Equals(categoryCode, "books", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Resale is a declared capability. Every live catalogue category currently allows it; a
+    /// category can opt out without inventing a product-level exception.
+    /// </summary>
+    public static bool SupportsResale(string? categoryCode) =>
+        !string.IsNullOrWhiteSpace(categoryCode);
 }

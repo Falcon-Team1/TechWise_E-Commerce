@@ -43,7 +43,7 @@ public sealed class MarketplaceLifecycleTests(SqlServerFixture fixture)
     private async Task<string> FirstProductIdAsync()
     {
         using var catalogue = JsonDocument.Parse(
-            await fixture.Client.GetStringAsync("/api/v1/catalog/products?page=1&pageSize=1"));
+            await fixture.Client.GetStringAsync("/api/v1/catalog/products?category=laptops&page=1&pageSize=1"));
 
         return catalogue.RootElement.GetProperty("items")[0]
             .GetProperty("product").GetProperty("productId").GetString()!;
@@ -130,17 +130,29 @@ public sealed class MarketplaceLifecycleTests(SqlServerFixture fixture)
         var duplicate = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/submit", sellerToken);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
 
-        // 6. Evidence is submitted and moves the listing into review.
-        var evidence = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
+        // 6. Evidence is submitted and moves the listing into review. Electronics declare serial
+        // evidence and condition photographs as category requirements (Phase 9).
+        var photo = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
         {
-            evidenceTypeCode = "Receipt",
-            fileName = "receipt.pdf",
-            contentType = "application/pdf",
+            evidenceTypeCode = "ItemPhoto",
+            fileName = "item.jpg",
+            contentType = "image/jpeg",
             sizeBytes = 2048,
-            storageReference = "test://receipt.pdf"
+            storageReference = "test://item.jpg"
         });
-        Assert.Equal(HttpStatusCode.Created, evidence.StatusCode);
-        var evidenceId = (await ReadAsync(evidence)).GetProperty("evidenceSubmissionId").GetString()!;
+        Assert.Equal(HttpStatusCode.Created, photo.StatusCode);
+        var photoEvidenceId = (await ReadAsync(photo)).GetProperty("evidenceSubmissionId").GetString()!;
+
+        var serial = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/evidence", sellerToken, new
+        {
+            evidenceTypeCode = "SerialPhoto",
+            fileName = "serial.jpg",
+            contentType = "image/jpeg",
+            sizeBytes = 2048,
+            storageReference = "test://serial.jpg"
+        });
+        Assert.Equal(HttpStatusCode.Created, serial.StatusCode);
+        var serialEvidenceId = (await ReadAsync(serial)).GetProperty("evidenceSubmissionId").GetString()!;
 
         var detail = await SendAsync(HttpMethod.Get, $"/api/v1/marketplace/listings/{listingId}", sellerToken);
         Assert.Equal("InReview", (await ReadAsync(detail)).GetProperty("statusCode").GetString());
@@ -155,12 +167,26 @@ public sealed class MarketplaceLifecycleTests(SqlServerFixture fixture)
         await fixture.GrantRoleAsync(reviewerId, SqlServerFixture.RoleReviewer);
         var reviewerToken = await fixture.SignInAsync(reviewerEmail);
 
-        var assessEvidence = await SendAsync(
+        foreach (var evidenceId in new[] { photoEvidenceId, serialEvidenceId })
+        {
+            var assessEvidence = await SendAsync(
+                HttpMethod.Post,
+                $"/api/v1/marketplace/listings/{listingId}/evidence/{evidenceId}/assessment",
+                reviewerToken,
+                new { outcomeCode = "Accepted", detail = "Evidence matches the recorded platform purchase." });
+            Assert.Equal(HttpStatusCode.OK, assessEvidence.StatusCode);
+        }
+
+        // 8b. Electronics also declare condition grading as a category capability, so a platform
+        // condition assessment is required before eligibility can pass.
+        var condition = await SendAsync(
             HttpMethod.Post,
-            $"/api/v1/marketplace/listings/{listingId}/evidence/{evidenceId}/assessment",
+            $"/api/v1/marketplace/listings/{listingId}/condition",
             reviewerToken,
-            new { outcomeCode = "Accepted", detail = "Receipt matches the recorded platform purchase." });
-        Assert.Equal(HttpStatusCode.OK, assessEvidence.StatusCode);
+            new { gradeCode = "Good", detail = "Physical condition reviewed against the submitted photographs." });
+        Assert.True(
+            condition.StatusCode == HttpStatusCode.OK,
+            $"condition assessment failed: {condition.StatusCode} {await condition.Content.ReadAsStringAsync()}");
 
         var eligibility = await SendAsync(HttpMethod.Post, $"/api/v1/marketplace/listings/{listingId}/eligibility", reviewerToken);
         Assert.True(
@@ -187,7 +213,11 @@ public sealed class MarketplaceLifecycleTests(SqlServerFixture fixture)
         Assert.Equal("Eligible", (await ReadAsync(reassess)).GetProperty("outcome").GetString());
 
         var afterReassess = await SendAsync(HttpMethod.Get, $"/api/v1/marketplace/listings/{listingId}", sellerToken);
-        Assert.Equal("Active", (await ReadAsync(afterReassess)).GetProperty("statusCode").GetString());
+        var afterReassessBody = await ReadAsync(afterReassess);
+        Assert.True(
+            afterReassessBody.TryGetProperty("statusCode", out var afterReassessStatus),
+            $"listing detail after re-assessment failed: {afterReassess.StatusCode} {afterReassessBody}");
+        Assert.Equal("Active", afterReassessStatus.GetString());
         Assert.Contains(listingId, await fixture.Client.GetStringAsync("/api/v1/marketplace/listings"), StringComparison.OrdinalIgnoreCase);
 
         // 10. The marketplace purchase uses the same order/payment foundation. Transfer is then

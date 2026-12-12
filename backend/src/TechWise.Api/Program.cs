@@ -183,10 +183,19 @@ var allowedOrigins = builder.Configuration
     .Distinct(StringComparer.OrdinalIgnoreCase)
     .ToArray() ?? [];
 
-if (allowedOrigins.Any(origin => !Uri.TryCreate(origin, UriKind.Absolute, out _)))
+if (allowedOrigins.Any(origin => origin.Contains('*')))
+{
+    // A wildcard would defeat the allow-list. CORS is an explicit contract, not a default.
+    throw new InvalidOperationException(
+        "Cors:AllowedOrigins must list explicit origins; wildcards are not allowed.");
+}
+
+if (allowedOrigins.Any(origin =>
+    !Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+    || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)))
 {
     throw new InvalidOperationException(
-        "Cors:AllowedOrigins must contain absolute origins such as http://localhost:5173.");
+        "Cors:AllowedOrigins must contain absolute http(s) origins such as http://localhost:5173.");
 }
 
 builder.Services.AddCors(options =>
@@ -211,6 +220,7 @@ var app = builder.Build();
 
 // ------------------------------------------------------------------ pipeline
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages(async statusCodeContext =>
 {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cx } from '../../lib/cx';
+import { breadcrumbsForPath } from '../../lib/navigation/breadcrumbs';
 import { Icon } from './Icon';
 import { Container } from './Layout';
 import styles from './ui.module.css';
@@ -27,12 +28,16 @@ export function PageHeader({
   breadcrumbs,
   className,
 }: PageHeaderProps) {
+  const location = useLocation();
+  // Pages that know the entity name pass it explicitly; everything else gets the route hierarchy.
+  const trail = breadcrumbs ?? breadcrumbsForPath(location.pathname);
+
   return (
     <header className={cx(styles.pageHeader, className)}>
       <Container>
-        {breadcrumbs && breadcrumbs.length > 0 ? (
+        {trail.length > 0 ? (
           <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
-            {breadcrumbs.map((crumb, index) => (
+            {trail.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="inline inline--1">
                 {index > 0 ? (
                   <span className={styles.breadcrumbSep} aria-hidden="true">

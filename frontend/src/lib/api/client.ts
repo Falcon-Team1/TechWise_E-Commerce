@@ -1,4 +1,11 @@
 import { apiUrl } from '../../config/env';
+import {
+  clearSession,
+  getAccessToken,
+  getSession,
+  saveSession,
+  type StoredSession,
+} from '../auth/session';
 import type { ProblemDetails } from './contracts';
 import { ApiError, problemToApiError, toApiError } from './errors';
 
@@ -32,6 +39,89 @@ function createRequestId(): string {
   }
 
   return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+let refreshInFlight: Promise<boolean> | null = null;
+
+/**
+ * Rotates the access token once per expiry. Concurrent requests share one refresh call so a page
+ * that fires several requests after the token expires does not burn a chain of refresh tokens.
+ * Only a rejected refresh clears the stored session; a network failure leaves it alone.
+ */
+async function refreshSessionTokens(): Promise<boolean> {
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+
+  const current = getSession();
+
+  if (!current?.refreshToken) {
+    return false;
+  }
+
+  refreshInFlight = (async () => {
+    try {
+      const response = await fetch(apiUrl('/api/v1/auth/refresh'), {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json, application/problem+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refreshToken: current.refreshToken }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 400 || response.status === 401) {
+          clearSession();
+        }
+
+        return false;
+      }
+
+      const payload = (await response.json()) as Partial<StoredSession>;
+
+      if (
+        typeof payload.accessToken !== 'string'
+        || typeof payload.expiresAtUtc !== 'string'
+        || typeof payload.user !== 'object'
+        || payload.user === null
+      ) {
+        clearSession();
+        return false;
+      }
+
+      saveSession({
+        accessToken: payload.accessToken,
+        expiresAtUtc: payload.expiresAtUtc,
+        refreshToken: payload.refreshToken,
+        refreshTokenExpiresAtUtc: payload.refreshTokenExpiresAtUtc,
+        user: payload.user,
+      });
+
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
+function withCurrentAccessToken(headers: Headers): Headers {
+  const next = new Headers(headers);
+  const token = getAccessToken();
+
+  if (token) {
+    next.set('Authorization', `Bearer ${token}`);
+  }
+
+  return next;
+}
+
+function isAuthEndpoint(path: string): boolean {
+  return path.startsWith('/api/v1/auth/');
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails | null> {
@@ -107,12 +197,21 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   try {
-    const response = await fetch(apiUrl(path), {
-      ...rest,
-      headers: requestHeaders,
-      body: requestBody,
-      signal: controller.signal,
-    });
+    const send = (headersToSend: Headers) =>
+      fetch(apiUrl(path), {
+        ...rest,
+        headers: headersToSend,
+        body: requestBody,
+        signal: controller.signal,
+      });
+
+    let response = await send(requestHeaders);
+
+    // A short-lived access token is refreshed once, then the same request is retried. Auth
+    // endpoints are excluded so a failed sign-in never loops through the refresh path.
+    if (response.status === 401 && !isAuthEndpoint(path) && await refreshSessionTokens()) {
+      response = await send(withCurrentAccessToken(requestHeaders));
+    }
 
     const responseRequestId = response.headers.get(CORRELATION_HEADER) ?? requestId;
 

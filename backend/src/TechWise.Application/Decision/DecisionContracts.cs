@@ -23,7 +23,8 @@ public sealed record DecisionEvaluateRequest(
     IReadOnlyList<Guid> CandidateProductIds,
     IReadOnlyDictionary<string, decimal>? Weights = null,
     decimal? BudgetMaximum = null,
-    string? IntentText = null);
+    string? IntentText = null,
+    IReadOnlyList<Guid>? CandidateAssetIds = null);
 
 public sealed record DecisionOutcome(
     Guid DecisionResultId,

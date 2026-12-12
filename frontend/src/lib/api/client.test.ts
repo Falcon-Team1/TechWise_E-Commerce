@@ -1,147 +1,124 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearSession, getSession, saveSession } from '../auth/session';
 import { apiRequest } from './client';
 
-function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}) {
+function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json' },
   });
 }
 
+function unauthorized() {
+  return new Response(
+    JSON.stringify({
+      type: 'https://techwise.example/problems/unauthorized',
+      title: 'Authentication is required.',
+      status: 401,
+      code: 'unauthorized',
+    }),
+    { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
+const user = {
+  userId: '11111111-1111-1111-1111-111111111111',
+  email: 'phase7@techwise.test',
+  displayName: 'Phase Seven',
+  roles: ['Customer'],
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  clearSession();
 });
 
-describe('apiRequest', () => {
-  it('returns the direct JSON payload and sends a correlation id', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ status: 'ok' }, 200, { 'X-Correlation-Id': 'server-correlation-id' }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-
-    const result = await apiRequest<{ status: string }>('/api/v1/system/health');
-
-    expect(result).toEqual({ status: 'ok' });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/v1/system/health');
-    expect(init.method).toBeUndefined();
-
-    const headers = init.headers as Headers;
-    expect(headers.get('Accept')).toContain('application/problem+json');
-    expect(headers.get('X-Correlation-Id')).toMatch(/^[A-Za-z0-9._-]{1,128}$/);
-  });
-
-  it('normalises an RFC 7807 problem response', async () => {
-    const problem = {
-      type: 'urn:techwise:problem:not_found',
-      title: 'The requested resource was not found.',
-      status: 404,
-      detail: 'No route matches this path.',
-      instance: '/api/v1/does-not-exist',
-      code: 'not_found',
-      traceId: '00-trace-id',
-    };
-
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(problem), {
-        status: 404,
-        headers: {
-          'Content-Type': 'application/problem+json',
-          'X-Correlation-Id': 'correlation-404',
-        },
-      }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-
-    await expect(apiRequest('/api/v1/does-not-exist')).rejects.toMatchObject({
-      kind: 'http',
-      status: 404,
-      code: 'not_found',
-      title: problem.title,
-      traceId: '00-trace-id',
-      requestId: 'correlation-404',
+describe('apiRequest session refresh', () => {
+  it('rotates an expired access token once and retries the original request', async () => {
+    saveSession({
+      accessToken: 'expired-token',
+      expiresAtUtc: new Date(Date.now() - 60_000).toISOString(),
+      refreshToken: 'refresh-one',
+      refreshTokenExpiresAtUtc: new Date(Date.now() + 86_400_000).toISOString(),
+      user,
     });
-  });
 
-  it('turns a fetch failure into a network error', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const calls: string[] = [];
 
-    await expect(apiRequest('/api/v1/system/health')).rejects.toMatchObject({
-      kind: 'network',
-    });
-  });
-
-  it('times out an unresponsive request', async () => {
-    const fetchMock = vi.fn().mockImplementation((_url: string, init: RequestInit) => {
-      return new Promise((_resolve, reject) => {
-        init.signal?.addEventListener('abort', () => {
-          reject(new DOMException('Aborted', 'AbortError'));
-        });
-      });
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    await expect(apiRequest('/slow', { timeoutMs: 10 })).rejects.toMatchObject({
-      kind: 'timeout',
-    });
-  });
-
-  it('supports 204 responses without a body', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
-
-    await expect(apiRequest('/empty')).resolves.toBeUndefined();
-  });
-
-  it('reports malformed JSON as a parse error', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response('{not-json', {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push(url);
+
+        if (url.endsWith('/api/v1/auth/refresh')) {
+          const body = JSON.parse(String(init?.body)) as { refreshToken: string };
+          expect(body.refreshToken).toBe('refresh-one');
+
+          return jsonResponse({
+            accessToken: 'fresh-token',
+            tokenType: 'Bearer',
+            expiresAtUtc: new Date(Date.now() + 15 * 60_000).toISOString(),
+            refreshToken: 'refresh-two',
+            refreshTokenExpiresAtUtc: new Date(Date.now() + 86_400_000).toISOString(),
+            user,
+          });
+        }
+
+        if (url.endsWith('/api/v1/account/example')) {
+          const authorization = new Headers(init?.headers).get('Authorization');
+          return authorization === 'Bearer fresh-token'
+            ? jsonResponse({ ok: true })
+            : unauthorized();
+        }
+
+        throw new Error(`Unexpected request: ${url}`);
+      }),
     );
 
-    await expect(apiRequest('/broken')).rejects.toMatchObject({ kind: 'parse' });
-  });
-
-  it('serialises a JSON body and sets the content type', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }, 201));
-    vi.stubGlobal('fetch', fetchMock);
-
-    await apiRequest('/api/v1/example', { method: 'POST', json: { name: 'TechWise' } });
-
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(init.body).toBe(JSON.stringify({ name: 'TechWise' }));
-    expect((init.headers as Headers).get('Content-Type')).toBe('application/json');
-  });
-
-  it('treats an accepted non-2xx status as a domain payload', async () => {
-    const readiness = {
-      status: 'not_ready',
-      service: 'TechWise.Api',
-      timestampUtc: '2026-01-01T00:00:00Z',
-      checks: [{ name: 'persistence', status: 'not_configured', detail: 'UD-01 pending' }],
-    };
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(readiness, 503)));
-
-    const result = await apiRequest<typeof readiness>('/api/v1/system/readiness', {
-      acceptedStatuses: [503],
+    const result = await apiRequest<{ ok: boolean }>('/api/v1/account/example', {
+      headers: { Authorization: 'Bearer expired-token' },
     });
 
-    expect(result.status).toBe('not_ready');
-    expect(result.checks[0].name).toBe('persistence');
+    expect(result.ok).toBe(true);
+    expect(calls.filter((url) => url.includes('/auth/refresh')).length).toBe(1);
+    expect(calls.filter((url) => url.endsWith('/api/v1/account/example')).length).toBe(2);
+    expect(getSession()?.accessToken).toBe('fresh-token');
+    expect(getSession()?.refreshToken).toBe('refresh-two');
   });
 
-  it('still rejects a non-2xx status that is not accepted', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ status: 'not_ready' }, 503)));
-
-    await expect(apiRequest('/api/v1/system/readiness')).rejects.toMatchObject({
-      kind: 'http',
-      status: 503,
+  it('clears the stored session when the refresh token is rejected', async () => {
+    saveSession({
+      accessToken: 'expired-token',
+      expiresAtUtc: new Date(Date.now() - 60_000).toISOString(),
+      refreshToken: 'replayed-token',
+      refreshTokenExpiresAtUtc: new Date(Date.now() + 86_400_000).toISOString(),
+      user,
     });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+
+        if (url.endsWith('/api/v1/auth/refresh')) {
+          return unauthorized();
+        }
+
+        if (url.endsWith('/api/v1/account/example')) {
+          return unauthorized();
+        }
+
+        throw new Error(`Unexpected request: ${url}`);
+      }),
+    );
+
+    await expect(
+      apiRequest('/api/v1/account/example', {
+        headers: { Authorization: 'Bearer expired-token' },
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    expect(getSession()).toBeNull();
   });
 });

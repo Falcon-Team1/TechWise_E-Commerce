@@ -44,6 +44,43 @@ public sealed class DecisionService(TechWiseDbContext context, TimeProvider time
 
         var candidateIds = request.CandidateProductIds?.Distinct().ToList() ?? [];
 
+        // Owned units are an optional, separate candidate dimension. An asset is accepted only when
+        // the requesting user holds the open ownership period; another user's asset is rejected
+        // exactly like a missing one.
+        var requestedAssetIds = request.CandidateAssetIds?.Distinct().ToList() ?? [];
+        var ownedAssets = new List<(Guid ProductAssetId, Guid ProductId)>();
+
+        if (requestedAssetIds.Count > 0)
+        {
+            ownedAssets = (await context.ProductAssets
+                    .AsNoTracking()
+                    .Where(asset => requestedAssetIds.Contains(asset.ProductAssetId)
+                        && asset.OwnershipPeriods.Any(period =>
+                            period.UserId == userId
+                            && period.PeriodEndAt == null
+                            && period.StatusCode == OwnershipPeriodStatusCodes.Active))
+                    .Select(asset => new { asset.ProductAssetId, asset.ProductId })
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false))
+                .Select(asset => (asset.ProductAssetId, asset.ProductId))
+                .ToList();
+
+            if (ownedAssets.Count != requestedAssetIds.Count)
+            {
+                throw new ArgumentException(
+                    "One or more candidate assets do not exist or are not owned by the requesting user.",
+                    nameof(request));
+            }
+
+            foreach (var asset in ownedAssets)
+            {
+                if (!candidateIds.Contains(asset.ProductId))
+                {
+                    candidateIds.Add(asset.ProductId);
+                }
+            }
+        }
+
         if (candidateIds.Count < 2)
         {
             throw new ArgumentException("At least two candidate products are required.", nameof(request));
@@ -219,6 +256,17 @@ public sealed class DecisionService(TechWiseDbContext context, TimeProvider time
                 {
                     CandidateSequence = sequence++,
                     ProductId = candidateId
+                });
+            }
+
+            var assetSequence = 1;
+
+            foreach (var asset in ownedAssets)
+            {
+                decisionRequest.CandidateAssets.Add(new DecisionRequestCandidateAsset
+                {
+                    CandidateSequence = assetSequence++,
+                    ProductAssetId = asset.ProductAssetId
                 });
             }
 

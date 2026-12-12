@@ -17,12 +17,19 @@ public class CartItem
     public Guid CartItemId { get; set; } = Guid.CreateVersion7();
     public Guid CartId { get; set; }
     public Guid ProductId { get; set; }
+
+    /// <summary>
+    /// The selected offer when the line was added from an internal offer. Null means the line uses
+    /// the product's reference price. The checkout revalidates this offer before charging.
+    /// </summary>
+    public Guid? ProductOfferId { get; set; }
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
     public string CurrencyCode { get; set; } = "EGP";
 
     public Cart? Cart { get; set; }
     public Product? Product { get; set; }
+    public ProductOffer? Offer { get; set; }
 }
 
 public class Order
@@ -49,6 +56,9 @@ public class OrderItem
     public Guid OrderItemId { get; set; } = Guid.CreateVersion7();
     public Guid OrderId { get; set; }
     public Guid ProductId { get; set; }
+
+    /// <summary>The internal offer selected at purchase time, kept as an order snapshot value.</summary>
+    public Guid? ProductOfferId { get; set; }
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
 

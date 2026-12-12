@@ -40,6 +40,15 @@ public sealed class SqlServerApiFactory(string databaseName) : TechWiseApiFactor
 
         // Command logging stays on so an integration failure can be traced to the exact SQL.
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Information");
+
+        // Password recovery writes to a per-database outbox the test can read. No provider is needed.
+        builder.UseSetting("Email:Provider", "console");
+        builder.UseSetting(
+            "Email:DevOutboxPath",
+            Path.Combine(Path.GetTempPath(), "techwise-email-tests", DatabaseName));
+
+        // The frontend dev origin is the only browser origin the CORS policy may allow.
+        builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:5173");
     }
 }
 
@@ -142,7 +151,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
     public async Task<Guid> RegisterAssetAsync(string token)
     {
         using var catalogue = JsonDocument.Parse(
-            await Client.GetStringAsync("/api/v1/catalog/products?page=1&pageSize=5"));
+            await Client.GetStringAsync("/api/v1/catalog/products?category=laptops&page=1&pageSize=5"));
 
         var productId = catalogue.RootElement.GetProperty("items")[0].GetProperty("product").GetProperty("productId").GetString();
 

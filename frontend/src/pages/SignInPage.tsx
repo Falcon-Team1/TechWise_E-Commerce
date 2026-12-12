@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Container } from '../components/ui';
 import { Icon } from '../components/ui/Icon';
 import styles from '../features/shop/shop.module.css';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSession } from '../hooks/useSession';
-import { register, signIn } from '../lib/api/techwise';
+import { register, signIn, signOutSession } from '../lib/api/techwise';
 
 type Mode = 'signin' | 'register';
 
@@ -28,7 +28,13 @@ export function SignInPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [recoveryNote, setRecoveryNote] = useState(false);
+
+  const endSession = () => {
+    // Revoke server-side first, then clear locally. A delivery/network failure never blocks sign-out.
+    void signOutSession(session?.refreshToken ?? null).catch(() => undefined);
+    signOut();
+    navigate('/home');
+  };
 
   const switchMode = (next: Mode) => {
     setError(null);
@@ -84,6 +90,8 @@ export function SignInPage() {
       saveSession({
         accessToken: token.accessToken,
         expiresAtUtc: token.expiresAtUtc,
+        refreshToken: token.refreshToken,
+        refreshTokenExpiresAtUtc: token.refreshTokenExpiresAtUtc,
         user: token.user,
       });
 
@@ -159,7 +167,7 @@ export function SignInPage() {
             <div className={styles.successBox} style={{ marginBottom: 16 }}>
               <Icon name="user" size={15} />
               Signed in as {session.user.displayName} ({session.user.email})
-              <button type="button" className={styles.linkButton} onClick={() => { signOut(); navigate('/home'); }}>
+              <button type="button" className={styles.linkButton} onClick={endSession}>
                 Sign out
               </button>
             </div>
@@ -264,13 +272,9 @@ export function SignInPage() {
           <div className={styles.authFoot}>
             {mode === 'signin' ? (
               <>
-                <button
-                  type="button"
-                  className={styles.linkButton}
-                  onClick={() => setRecoveryNote((current) => !current)}
-                >
+                <Link className={styles.linkButton} to="/forgot-password">
                   Forgot password?
-                </button>
+                </Link>
                 <span>
                   New to TechWise?{' '}
                   <button type="button" className={styles.linkButton} onClick={() => switchMode('register')}>
@@ -288,10 +292,10 @@ export function SignInPage() {
             )}
           </div>
 
-          {recoveryNote ? (
+          {mode === 'signin' ? (
             <p className={styles.hintText} style={{ marginTop: 12 }}>
-              Password recovery by email is not enabled in this build. Ask a platform administrator to
-              reset the account. No reset link is sent until an email provider is configured.
+              Reset links are sent by the development mail sender in this build. No production email
+              provider is configured.
             </p>
           ) : null}
         </div>

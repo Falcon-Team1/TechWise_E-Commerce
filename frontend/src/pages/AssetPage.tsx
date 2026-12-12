@@ -78,6 +78,11 @@ export function AssetPage() {
         eyebrow={`${item.brand} · ${item.modelNumber}`}
         title={item.productName}
         lede={`Owned since ${new Date(item.ownedSince).toLocaleDateString()} · first acquired ${new Date(item.firstAcquiredAt).toLocaleDateString()} · ${plural(item.ownershipPeriodCount, 'ownership period')}`}
+        breadcrumbs={[
+          { label: 'Home', to: '/home' },
+          { label: 'My products', to: '/own' },
+          { label: item.productName },
+        ]}
         actions={
           <>
             <Button onClick={() => void advise()} loading={busy}>Buy vs upgrade vs resell</Button>

@@ -35,7 +35,7 @@
 
 .primary {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .primary:hover:not(:disabled) {
@@ -446,7 +446,7 @@
 }
 
 .table th {
-  background: #fbfbfb;
+  background: var(--surface-2);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -610,9 +610,9 @@
 .emptyState {
   text-align: center;
   padding: 56px 20px;
-  border: 1px dashed #d8d8dd;
+  border: 1px dashed var(--line);
   border-radius: var(--r-lg);
-  background: #fbfbfb;
+  background: var(--surface-2);
 }
 
 .emptyIcon {
@@ -842,6 +842,11 @@
   color: var(--ink-2);
   font-size: 15px;
   line-height: 1.6;
+  /* Long model numbers and supplier descriptions must wrap inside the header instead of
+     widening the page on a 390 px screen. Styled here, in the source module, so generated
+     hashed class names are never the only place the rule exists. */
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .pageHeaderActions {

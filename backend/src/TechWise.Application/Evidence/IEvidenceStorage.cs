@@ -11,7 +11,8 @@ public sealed record StoredEvidenceFile(
     string FileName,
     string ContentType,
     long SizeBytes,
-    string Sha256);
+    string Sha256,
+    long OriginalSizeBytes);
 
 public sealed record EvidenceSaveResult(StoredEvidenceFile? File, string? ErrorCode, string? Message);
 

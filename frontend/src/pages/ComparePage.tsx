@@ -7,6 +7,7 @@ import {
   Dialog,
   EmptyState,
   ErrorState,
+  Input,
   LoadingState,
   PageHeader,
   PageSection,
@@ -21,12 +22,14 @@ import compare from '../features/techwise/compare.module.css';
 import shop from '../features/shop/shop.module.css';
 import { useApiResource } from '../hooks/useApiResource';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useSession } from '../hooks/useSession';
 import { plural } from '../lib/format/labels';
 import {
   compareProducts,
   getFilterMetadata,
   getProduct,
   getProducts,
+  saveComparison,
   type CategoryFilterMetadata,
   type ComparisonAttribute,
   type ProductSummary,
@@ -52,12 +55,18 @@ export function ComparePage() {
   useDocumentTitle('Compare products');
   const [params, setParams] = useSearchParams();
   const { entries, ids, add, remove, clear, limit } = useCompare();
+  const { session } = useSession();
   const [pickerModalOpen, setPickerModalOpen] = useState(false);
   const [modalSearch, setModalSearch] = useState('');
   const [modalBrand, setModalBrand] = useState('');
   const [modalMaxPrice, setModalMaxPrice] = useState<number | undefined>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
   const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [saveName, setSaveName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   // Deep links such as /compare?ids=a,b seed the persistent shortlist once.
   useEffect(() => {
@@ -117,7 +126,7 @@ export function ComparePage() {
   const selectedCategory = entries[0]?.categoryCode;
 
   const filterMetadataResource = useApiResource(
-    (signal) => (selectedCategory ? getFilterMetadata(selectedCategory, signal) : Promise.resolve(null as CategoryFilterMetadata | null)),
+    (signal) => (selectedCategory ? getFilterMetadata(selectedCategory, {}, signal) : Promise.resolve(null as CategoryFilterMetadata | null)),
     { key: `meta-${selectedCategory ?? 'none'}` },
   );
 
@@ -154,6 +163,41 @@ export function ComparePage() {
     }
   };
 
+  const openSaveDialog = () => {
+    const categoryLabel =
+      comparison.data?.products[0]?.categoryName ?? selectedCategory?.replace(/_/g, ' ') ?? 'Product';
+
+    setSaveName(`${categoryLabel} shortlist`);
+    setSaveError(null);
+    setSavedNotice(null);
+    setSaveDialogOpen(true);
+  };
+
+  const confirmSave = async () => {
+    const name = saveName.trim();
+
+    if (name.length === 0) {
+      return;
+    }
+
+    setSaving(true);
+    setSaveError(null);
+
+    try {
+      const created = await saveComparison(name, ids);
+      setSaveDialogOpen(false);
+      setSavedNotice(
+        `Saved “${created.name}” to your account. Open it again from Account → Saved comparisons.`,
+      );
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : 'The comparison could not be saved.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const groups = comparison.data ? groupAttributes(comparison.data.attributes) : [];
   const visibleGroups = differencesOnly
     ? groups.map((group) => ({ ...group, rows: group.rows.filter((row) => row.hasDifference) })).filter((group) => group.rows.length > 0)
@@ -177,7 +221,21 @@ export function ComparePage() {
         lede="Compare two to four products from the same category. Differences are highlighted, missing facts stay visible, and the inline decision panel explains the trade-offs behind any recommendation."
         actions={
           ids.length > 0 ? (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              {ids.length >= 2 ? (
+                session ? (
+                  <Button variant="primary" onClick={openSaveDialog} iconLeft={<Icon name="plus" size={15} />}>
+                    Save comparison
+                  </Button>
+                ) : (
+                  <ButtonLink to="/sign-in" size="sm" variant="primary">
+                    Sign in to save
+                  </ButtonLink>
+                )
+              ) : null}
+              <ButtonLink to="/account" size="sm" variant="secondary">
+                My comparisons
+              </ButtonLink>
               <Button variant="secondary" onClick={clear} iconLeft={<Icon name="refresh" size={15} />}>
                 Clear selection
               </Button>
@@ -191,6 +249,12 @@ export function ComparePage() {
           {notice ? (
             <p className={shop.note} data-tone="warn" style={{ marginBottom: 16 }}>
               {notice}
+            </p>
+          ) : null}
+
+          {savedNotice ? (
+            <p className={shop.note} style={{ marginBottom: 16 }}>
+              {savedNotice}
             </p>
           ) : null}
 
@@ -358,6 +422,46 @@ export function ComparePage() {
         </Container>
       </PageSection>
 
+      <Dialog
+        open={saveDialogOpen}
+        onClose={() => setSaveDialogOpen(false)}
+        title="Save this comparison"
+        description="The shortlist is stored for your account. Reopening it rebuilds the matrix from the current recorded facts."
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600 }}>
+            Name
+            <Input
+              value={saveName}
+              onChange={(event) => setSaveName(event.target.value)}
+              maxLength={200}
+              autoFocus
+              aria-label="Saved comparison name"
+            />
+          </label>
+
+          <p className="text-xs dim" style={{ margin: 0 }}>
+            Only products you selected for comparison are saved. Anonymous comparisons remain in the
+            browser and are never uploaded automatically.
+          </p>
+
+          {saveError ? (
+            <p className={shop.note} data-tone="warn" style={{ margin: 0 }}>
+              {saveError}
+            </p>
+          ) : null}
+
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <Button variant="ghost" onClick={() => setSaveDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button loading={saving} disabled={saveName.trim().length === 0} onClick={() => void confirmSave()}>
+              Save comparison
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
       {/* Accessible Same-Category Product Picker Dialog */}
       <Dialog
         open={pickerModalOpen}
@@ -385,7 +489,7 @@ export function ComparePage() {
                 type="button"
                 onClick={() => setModalSearch('')}
                 aria-label="Clear search"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-3)' }}
               >
                 ×
               </button>
@@ -396,7 +500,7 @@ export function ComparePage() {
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             {filterMetadataResource.data?.brands && filterMetadataResource.data.brands.length > 0 ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <label htmlFor="modal-brand-select" className="text-xs" style={{ fontWeight: 600, color: 'var(--text-muted)' }}>
+                <label htmlFor="modal-brand-select" className="text-xs" style={{ fontWeight: 600, color: 'var(--ink-3)' }}>
                   Brand:
                 </label>
                 <select
@@ -416,7 +520,7 @@ export function ComparePage() {
 
             {filterMetadataResource.data?.priceOptions && filterMetadataResource.data.priceOptions.length > 0 ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <label htmlFor="modal-price-select" className="text-xs" style={{ fontWeight: 600, color: 'var(--text-muted)' }}>
+                <label htmlFor="modal-price-select" className="text-xs" style={{ fontWeight: 600, color: 'var(--ink-3)' }}>
                   Max Price:
                 </label>
                 <select

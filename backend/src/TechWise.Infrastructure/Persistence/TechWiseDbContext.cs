@@ -22,6 +22,8 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
     public DbSet<UserRoleAssignment> UserRoleAssignments => Set<UserRoleAssignment>();
     public DbSet<RolePermissionAssignment> RolePermissionAssignments => Set<RolePermissionAssignment>();
     public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
 
     // Domain 2 — product catalogue
     public DbSet<Category> Categories => Set<Category>();
@@ -29,6 +31,8 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
     public DbSet<AttributeAllowedValue> AttributeAllowedValues => Set<AttributeAllowedValue>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<ProductOffer> ProductOffers => Set<ProductOffer>();
 
     // Domain 3 — product truth and provenance
     public DbSet<ProductSource> ProductSources => Set<ProductSource>();
@@ -51,6 +55,7 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
     public DbSet<EvidenceRequirement> EvidenceRequirements => Set<EvidenceRequirement>();
     public DbSet<EvidenceSubmission> EvidenceSubmissions => Set<EvidenceSubmission>();
     public DbSet<EvidenceItem> EvidenceItems => Set<EvidenceItem>();
+    public DbSet<EvidenceBlob> EvidenceBlobs => Set<EvidenceBlob>();
     public DbSet<EvidenceAssessment> EvidenceAssessments => Set<EvidenceAssessment>();
     public DbSet<ConditionClaim> ConditionClaims => Set<ConditionClaim>();
     public DbSet<ConditionAssessment> ConditionAssessments => Set<ConditionAssessment>();
@@ -58,6 +63,7 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
 
     // Domain 6 — second-life marketplace
     public DbSet<ResaleListing> ResaleListings => Set<ResaleListing>();
+    public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
     public DbSet<ListingStatusEvent> ListingStatusEvents => Set<ListingStatusEvent>();
     public DbSet<ListingEligibilityAssessment> ListingEligibilityAssessments => Set<ListingEligibilityAssessment>();
     public DbSet<BlockingCondition> BlockingConditions => Set<BlockingCondition>();
@@ -190,6 +196,28 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
                 .IsUnique()
                 .HasDatabaseName("AK_UserPreference_Scope");
         });
+
+        b.Entity<RefreshToken>(e =>
+        {
+            e.ToTable(Table("RefreshTokens"));
+            e.HasKey(x => x.RefreshTokenId);
+            e.Property(x => x.TokenHash).HasMaxLength(128).IsRequired();
+            e.HasOne(x => x.User).WithMany(x => x.RefreshTokens)
+                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.TokenHash).IsUnique().HasDatabaseName("AK_RefreshToken_TokenHash");
+            e.HasIndex(x => new { x.UserId, x.ExpiresAtUtc });
+        });
+
+        b.Entity<PasswordResetToken>(e =>
+        {
+            e.ToTable(Table("PasswordResetTokens"));
+            e.HasKey(x => x.PasswordResetTokenId);
+            e.Property(x => x.TokenHash).HasMaxLength(128).IsRequired();
+            e.HasOne(x => x.User).WithMany(x => x.PasswordResetTokens)
+                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.TokenHash).IsUnique().HasDatabaseName("AK_PasswordResetToken_TokenHash");
+            e.HasIndex(x => new { x.UserId, x.ExpiresAtUtc });
+        });
     }
 
     private static void ConfigureCatalog(ModelBuilder b)
@@ -201,6 +229,11 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.CategoryCode).HasMaxLength(64).IsRequired();
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
             e.HasIndex(x => x.CategoryCode).IsUnique().HasDatabaseName("AK_Category_CategoryCode");
+            // Capability flags are declared per category; false means "not applicable", not "no".
+            e.Property(x => x.SupportsCompatibility).HasDefaultValue(true);
+            e.Property(x => x.SupportsConditionGrading).HasDefaultValue(true);
+            e.Property(x => x.SupportsSerialEvidence).HasDefaultValue(true);
+            e.Property(x => x.SupportsResale).HasDefaultValue(true);
             e.HasOne(x => x.ParentCategory).WithMany(x => x.Children)
                 .HasForeignKey(x => x.ParentCategoryId).OnDelete(DeleteBehavior.Restrict);
         });
@@ -248,10 +281,16 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
             e.Property(x => x.ValueTypeCode).HasMaxLength(32).IsRequired();
             e.Property(x => x.UnitCode).HasMaxLength(32);
+            e.Property(x => x.FacetTypeCode).HasMaxLength(32).IsRequired()
+                .HasDefaultValue(AttributeFacetTypeCodes.None);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSDATETIMEOFFSET()");
             e.HasOne(x => x.PrimaryCategory).WithMany(x => x.AttributeDefinitions)
                 .HasForeignKey(x => x.PrimaryCategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.PrimaryCategoryId, x.AttributeCode }).IsUnique()
                 .HasDatabaseName("AK_AttributeDefinition_Category_Code");
+            e.HasIndex(x => new { x.PrimaryCategoryId, x.IsFilterable })
+                .HasDatabaseName("IX_AttributeDefinition_Category_Filterable");
         });
 
         b.Entity<AttributeAllowedValue>(e =>
@@ -261,6 +300,40 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.AllowedValueCode).HasMaxLength(64);
             e.HasOne(x => x.AttributeDefinition).WithMany(x => x.AllowedValues)
                 .HasForeignKey(x => x.AttributeDefinitionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<Supplier>(e =>
+        {
+            e.ToTable(Table("Suppliers"));
+            e.HasKey(x => x.SupplierId);
+            e.Property(x => x.SupplierCode).HasMaxLength(80).IsRequired();
+            e.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
+            e.Property(x => x.HomepageUrl).HasMaxLength(1000);
+            e.HasIndex(x => x.SupplierCode).IsUnique().HasDatabaseName("AK_Supplier_SupplierCode");
+        });
+
+        b.Entity<ProductOffer>(e =>
+        {
+            e.ToTable(Table("ProductOffers"));
+            e.HasKey(x => x.ProductOfferId);
+            e.Property(x => x.SupplierOfferId).HasMaxLength(300).IsRequired();
+            e.Property(x => x.VariantKey).HasMaxLength(200).IsRequired();
+            e.Property(x => x.ConditionCode).HasMaxLength(32).IsRequired();
+            e.Property(x => x.NativePrice).HasPrecision(18, 2);
+            e.Property(x => x.CurrencyCode).HasMaxLength(3).IsRequired();
+            e.Property(x => x.AvailabilityCode).HasMaxLength(32).IsRequired();
+            e.Property(x => x.ShippingAmount).HasPrecision(18, 2);
+            e.Property(x => x.SourceUrl).HasMaxLength(1000).IsRequired();
+            e.HasOne(x => x.Product).WithMany(x => x.Offers)
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Supplier).WithMany(x => x.Offers)
+                .HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+            // One supplier cannot import the same offer twice.
+            e.HasIndex(x => new { x.SupplierId, x.SupplierOfferId }).IsUnique()
+                .HasDatabaseName("AK_ProductOffer_Supplier_Offer");
+            // The best-deal query filters exactly on these columns.
+            e.HasIndex(x => new { x.ProductId, x.VariantKey, x.ConditionCode, x.CurrencyCode, x.AvailabilityCode })
+                .HasDatabaseName("IX_ProductOffer_Comparable");
         });
     }
 
@@ -285,6 +358,7 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.FactName).HasMaxLength(200).IsRequired();
             e.Property(x => x.TextValue).HasMaxLength(4000);
             e.Property(x => x.NumericValue).HasPrecision(18, 4);
+            e.Property(x => x.NormalizedValue).HasMaxLength(AttributeValueNormalizer.MaxLength);
             e.Property(x => x.UnitCode).HasMaxLength(32);
             e.Property(x => x.ProducerTypeCode).HasMaxLength(32).IsRequired();
             e.Property(x => x.ConfidenceLevelCode).HasMaxLength(32).IsRequired();
@@ -301,6 +375,8 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
                 .HasDatabaseName("IX_ProductFact_Product_Attribute");
             e.HasIndex(x => new { x.AttributeDefinitionId, x.NumericValue })
                 .HasDatabaseName("IX_ProductFact_Attribute_Numeric");
+            e.HasIndex(x => new { x.AttributeDefinitionId, x.NormalizedValue })
+                .HasDatabaseName("IX_ProductFact_Attribute_Normalized");
         });
 
         b.Entity<InformationConflict>(e =>
@@ -529,6 +605,19 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.HasIndex(x => x.EvidenceSubmissionId);
         });
 
+        b.Entity<EvidenceBlob>(e =>
+        {
+            e.ToTable(Table("EvidenceBlobs"));
+            e.HasKey(x => x.EvidenceBlobId);
+            e.Property(x => x.StorageReference).HasMaxLength(300).IsRequired();
+            e.Property(x => x.FileName).HasMaxLength(260).IsRequired();
+            e.Property(x => x.ContentType).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Content).HasColumnType("varbinary(max)").IsRequired();
+            e.HasIndex(x => x.StorageReference).IsUnique()
+                .HasDatabaseName("AK_EvidenceBlob_StorageReference");
+        });
+
         b.Entity<EvidenceAssessment>(e =>
         {
             e.ToTable(Table("EvidenceAssessments"));
@@ -637,6 +726,8 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.AskingPrice).HasPrecision(18, 2);
             e.Property(x => x.CurrencyCode).HasMaxLength(3).IsRequired();
             e.Property(x => x.SellerConditionGradeCode).HasMaxLength(32).IsRequired();
+            e.Property(x => x.SealConditionCode).HasMaxLength(32).IsRequired()
+                .HasDefaultValue(SealConditionCodes.NotApplicable);
             e.Property(x => x.RowVersion).IsRowVersion();
             e.HasOne(x => x.ProductAsset).WithMany(x => x.Listings)
                 .HasForeignKey(x => x.ProductAssetId).OnDelete(DeleteBehavior.Restrict);
@@ -647,6 +738,19 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
                 .HasDatabaseName("AK_ResaleListing_Asset_Created");
             e.HasIndex(x => new { x.StatusCode, x.PublishedAt });
             e.HasIndex(x => x.SellerUserId);
+        });
+
+        b.Entity<ListingPhoto>(e =>
+        {
+            e.ToTable(Table("ListingPhotos"));
+            e.HasKey(x => x.ListingPhotoId);
+            e.Property(x => x.FileName).HasMaxLength(260).IsRequired();
+            e.Property(x => x.ContentType).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Content).HasColumnType("varbinary(max)").IsRequired();
+            e.HasOne(x => x.ResaleListing).WithMany(x => x.Photos)
+                .HasForeignKey(x => x.ResaleListingId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ResaleListingId, x.DisplayOrder });
         });
 
         b.Entity<ListingStatusEvent>(e =>
@@ -921,6 +1025,7 @@ public sealed class TechWiseDbContext(DbContextOptions<TechWiseDbContext> option
             e.Property(x => x.UnitPrice).HasPrecision(18, 2);
             e.HasOne(x => x.Cart).WithMany(x => x.Items).HasForeignKey(x => x.CartId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Offer).WithMany().HasForeignKey(x => x.ProductOfferId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => new { x.CartId, x.ProductId }).IsUnique();
         });
 

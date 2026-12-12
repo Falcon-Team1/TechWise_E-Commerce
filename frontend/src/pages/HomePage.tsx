@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, Button, ButtonLink, Container, EmptyState, ErrorState, LoadingState } from '../components/ui';
 import { Icon } from '../components/ui/Icon';
+import { ShieldMark } from '../components/ui/ShieldMark';
 import { ProductCard } from '../features/shop/ProductCard';
 import styles from '../features/shop/shop.module.css';
 import { useApiResource } from '../hooks/useApiResource';
@@ -47,7 +48,10 @@ export function HomePage() {
         <section className={styles.homeHero} aria-labelledby="home-title">
           <div className={styles.heroInner}>
             <div>
-              <Badge tone="neutral" dot>Retailer-sourced catalogue · source per fact</Badge>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <ShieldMark size={38} />
+                <Badge tone="neutral" dot>Retailer-sourced catalogue · source per fact</Badge>
+              </div>
               <h1 id="home-title" className={styles.heroTitle}>
                 Find the product that fits the way you actually work.
               </h1>

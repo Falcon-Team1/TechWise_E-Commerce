@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TechWise.Infrastructure.Catalog;
 using TechWise.Infrastructure.Persistence;
 
@@ -84,7 +85,9 @@ public static class DatabaseCommands
             }
             else
             {
-                var importer = new CatalogueImporter(context);
+                var importer = new CatalogueImporter(
+                    context,
+                    scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger<CatalogueImporter>());
                 var result = await importer.ImportAsync(bundlePath, now, cancellationToken).ConfigureAwait(false);
                 Console.WriteLine(
                     $"Catalogue imported from {bundlePath}: {result.Created} created, " +
@@ -103,6 +106,14 @@ public static class DatabaseCommands
             Console.WriteLine(
                 $"Demo marketplace data: {demo.Users} user(s), {demo.Assets} asset(s), " +
                 $"{demo.Reviews} review(s), {demo.Listings} listing(s). {demo.Message}");
+
+            // The compatibility demo rows depend on the reviewed catalogue products imported above.
+            // They are only seeded by the explicit --seed command, never by normal startup.
+            var compatibility = await DemoCompatibilitySeeder.SeedAsync(context, now, cancellationToken).ConfigureAwait(false);
+            Console.WriteLine(
+                $"Demo compatibility data: {compatibility.Rules} rule(s), " +
+                $"{compatibility.Relationships} relationship(s), {compatibility.Conditions} condition(s). " +
+                compatibility.Message);
         }
 
         return true;

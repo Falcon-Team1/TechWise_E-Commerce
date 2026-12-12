@@ -6,9 +6,10 @@ import { primaryNav } from '../../routes/navigation';
 import { useSession } from '../../hooks/useSession';
 import { setCartCount, setCartCountFromCart, useCartCount } from '../../features/shop/cartStore';
 import { useCompare } from '../../features/shop/compareStore';
-import { canReview } from '../../lib/auth/roles';
+import { canReview, isAdministrator } from '../../lib/auth/roles';
 import { getCart } from '../../lib/api/techwise';
 import { Brand } from './Brand';
+import { ThemeToggle } from './ThemeToggle';
 import styles from './layout.module.css';
 
 export interface TopBarProps {
@@ -107,6 +108,12 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
               <span>Review</span>
             </NavLink>
           ) : null}
+          {isAdministrator(session?.user.roles) ? (
+            <NavLink to="/admin" className={styles.reviewLink} aria-label="Administration">
+              <Icon name="shield-check" size={16} />
+              <span>Admin</span>
+            </NavLink>
+          ) : null}
           <Link
             to="/cart"
             className={`${styles.iconLink} ${styles.cartLink} desktop-only`}
@@ -115,10 +122,11 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
             <Icon name="cart" size={20} />
             {cartCount > 0 ? <span className={styles.countBadge}>{cartCount}</span> : null}
           </Link>
+          <ThemeToggle />
           <Link
-            to={session ? '/own' : '/sign-in'}
+            to={session ? '/account' : '/sign-in'}
             className={styles.account}
-            aria-label={session ? `Signed in as ${session.user.displayName}` : 'Sign in'}
+            aria-label={session ? `Account for ${session.user.displayName}` : 'Sign in'}
           >
             <span className={styles.avatar} aria-hidden="true">
               {session ? session.user.displayName.slice(0, 1).toUpperCase() : '?'}

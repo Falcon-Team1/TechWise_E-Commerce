@@ -19,6 +19,8 @@ public class User
 
     public ICollection<UserRoleAssignment> RoleAssignments { get; set; } = [];
     public ICollection<UserPreference> Preferences { get; set; } = [];
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
+    public ICollection<PasswordResetToken> PasswordResetTokens { get; set; } = [];
 }
 
 /// <summary>RL-02 Role — the four confirmed RBAC roles.</summary>

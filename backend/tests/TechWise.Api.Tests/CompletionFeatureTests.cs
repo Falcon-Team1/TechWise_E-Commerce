@@ -193,7 +193,11 @@ public sealed class CompletionFeatureTests(SqlServerFixture fixture)
         Assert.Single(itemIds);
 
         var detail = await SendAsync(HttpMethod.Get, $"/api/v1/marketplace/listings/{listingId}", sellerToken);
-        var evidence = (await ReadAsync(detail)).GetProperty("evidence").EnumerateArray().ToList();
+        var detailBody = await ReadAsync(detail);
+        Assert.True(
+            detailBody.TryGetProperty("evidence", out var evidenceItems),
+            $"listing detail failed: {detail.StatusCode} {detailBody}");
+        var evidence = evidenceItems.EnumerateArray().ToList();
         Assert.Single(evidence);
         Assert.Equal(submissionId, evidence[0].GetProperty("evidenceSubmissionId").GetString());
 

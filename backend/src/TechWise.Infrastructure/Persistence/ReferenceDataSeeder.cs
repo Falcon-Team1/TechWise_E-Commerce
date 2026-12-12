@@ -38,7 +38,10 @@ public static class ReferenceDataSeeder
         var roles = await SeedRolesAsync(context, now, cancellationToken).ConfigureAwait(false);
         await SeedPermissionsAsync(context, roles, now, cancellationToken).ConfigureAwait(false);
         var categories = await SeedCategoriesAsync(context, cancellationToken).ConfigureAwait(false);
-        await SeedAttributesAsync(context, categories, cancellationToken).ConfigureAwait(false);
+        await SeedAttributesAsync(context, categories, now, cancellationToken).ConfigureAwait(false);
+        // Allowed values are seeded from persisted definitions, so the new definitions must exist
+        // before the allowed-value pass queries them.
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await SeedAttributeAllowedValuesAsync(context, cancellationToken).ConfigureAwait(false);
         await SeedEvidenceRequirementsAsync(context, cancellationToken).ConfigureAwait(false);
         await SeedDecisionCriteriaAsync(context, now, cancellationToken).ConfigureAwait(false);
@@ -143,19 +146,35 @@ public static class ReferenceDataSeeder
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var allowed = new Dictionary<string, string[]>
+        // Allowed values are scoped to a category. "material" means different things to clothing,
+        // home/kitchen, and sports/outdoor, so a global code-only dictionary would leak values
+        // between categories.
+        var allowed = new Dictionary<(string CategoryCode, string Code), string[]>
         {
-            ["size"] = ["XS", "S", "M", "L", "XL", "XXL"],
-            ["gender"] = ["Men", "Women", "Unisex", "Kids"],
-            ["season"] = ["Spring", "Summer", "Autumn", "Winter", "All-season"],
-            ["material"] = ["Cotton", "Polyester", "Chiffon", "Wool", "Linen", "Fleece"],
-            ["skin_type"] = ["Normal", "Dry", "Oily", "Combination", "Sensitive"],
-            ["energy_class"] = ["A+", "A++", "A+++"]
+            [("clothing", "size")] = ["XS", "S", "M", "L", "XL", "XXL"],
+            [("clothing", "gender")] = ["Men", "Women", "Unisex", "Kids"],
+            [("clothing", "season")] = ["Spring", "Summer", "Autumn", "Winter", "All-season"],
+            [("clothing", "material")] = ["Cotton", "Polyester", "Chiffon", "Wool", "Linen", "Fleece"],
+            [("beauty", "skin_type")] = ["Normal", "Dry", "Oily", "Combination", "Sensitive"],
+            [("beauty", "product_type")] = ["Cleanser", "Moisturiser", "Serum", "Sunscreen", "Foundation", "Lipstick", "Mascara", "Shampoo", "Conditioner"],
+            [("beauty", "finish")] = ["Matte", "Satin", "Dewy", "Natural", "Shimmer"],
+            [("washing_machines", "energy_class")] = ["A+", "A++", "A+++"],
+            [("books", "language")] = ["English", "Arabic", "French", "German", "Spanish"],
+            [("books", "book_format")] = ["Hardcover", "Paperback", "Ebook", "Audiobook"],
+            [("books", "genre")] = ["Fiction", "Non-Fiction", "Science", "History", "Children", "Business", "Self-Help"],
+            [("home_kitchen", "material")] = ["Stainless Steel", "Aluminium", "Cast Iron", "Ceramic", "Glass", "Plastic", "Silicone", "Wood", "Bamboo", "Copper"],
+            [("home_kitchen", "energy_rating")] = ["A", "B", "C", "D", "E", "F", "G"],
+            [("sports_outdoor", "sport")] = ["Running", "Football", "Basketball", "Swimming", "Cycling", "Camping", "Hiking", "Gym"],
+            [("sports_outdoor", "material")] = ["Synthetic", "Cotton", "Wool", "Nylon", "Polyester", "Rubber", "Leather", "Aluminium", "Steel"],
+            [("sports_outdoor", "size")] = ["XS", "S", "M", "L", "XL", "XXL", "One Size"],
+            [("sports_outdoor", "gender_fit")] = ["Men", "Women", "Unisex", "Kids"]
         };
 
         foreach (var definition in definitions)
         {
-            if (!allowed.TryGetValue(definition.AttributeCode, out var values))
+            var categoryCode = definition.PrimaryCategory?.CategoryCode;
+            if (categoryCode is null
+                || !allowed.TryGetValue((categoryCode, definition.AttributeCode), out var values))
             {
                 continue;
             }
@@ -246,7 +265,10 @@ public static class ReferenceDataSeeder
             ("clothing", "Clothing", 6),
             ("tablets", "Tablets", 7),
             ("furniture", "Furniture", 8),
-            ("beauty", "Beauty & Personal Care", 9)
+            ("beauty", "Beauty & Makeup", 9),
+            ("books", "Books", 10),
+            ("home_kitchen", "Home & Kitchen", 11),
+            ("sports_outdoor", "Sports & Outdoor", 12)
         };
 
         var existing = await context.Categories
@@ -255,14 +277,25 @@ public static class ReferenceDataSeeder
 
         foreach (var (code, name, order) in definitions)
         {
-            if (existing.ContainsKey(code))
+            if (!existing.TryGetValue(code, out var category))
             {
-                continue;
+                category = new Category { CategoryCode = code, Name = name, DisplayOrder = order };
+                context.Categories.Add(category);
+                existing[code] = category;
             }
 
-            var category = new Category { CategoryCode = code, Name = name, DisplayOrder = order };
-            context.Categories.Add(category);
-            existing[code] = category;
+            // Keep the display name in sync with the taxonomy definition; renaming a category does
+            // not change its stable category code or any product.
+            category.Name = name;
+
+            // Capabilities are declared for every category on every run, including categories that
+            // already existed before capabilities were modelled.
+            category.SupportsCompatibility = CategoryCapabilityDefaults.SupportsCompatibility(code);
+            category.SupportsConditionGrading = CategoryCapabilityDefaults.SupportsConditionGrading(code);
+            category.SupportsSerialEvidence = CategoryCapabilityDefaults.SupportsSerialEvidence(code);
+            category.SupportsExpiryOrShelfLife = CategoryCapabilityDefaults.SupportsExpiryOrShelfLife(code);
+            category.SupportsEditionOrFormat = CategoryCapabilityDefaults.SupportsEditionOrFormat(code);
+            category.SupportsResale = CategoryCapabilityDefaults.SupportsResale(code);
         }
 
         return existing;
@@ -275,6 +308,7 @@ public static class ReferenceDataSeeder
     private static async Task SeedAttributesAsync(
         TechWiseDbContext context,
         IReadOnlyDictionary<string, Category> categories,
+        DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         var definitions = new (string CategoryCode, string Code, string Name, string ValueType, string? Unit, bool Filterable)[]
@@ -309,7 +343,7 @@ public static class ReferenceDataSeeder
             ("washing_machines", "spin_speed_rpm", "Spin speed", "number", "rpm", true),
             ("washing_machines", "wash_cycle_minutes", "Wash cycle duration", "number", "min", true),
             ("washing_machines", "noise_db", "Noise level", "number", "dB", true),
-            ("washing_machines", "energy_class", "Energy class", "text", null, false),
+            ("washing_machines", "energy_class", "Energy class", "enum", null, true),
             ("washing_machines", "water_consumption_l", "Water consumption per cycle", "number", "L", false),
             ("washing_machines", "wifi_enabled", "Wi-Fi connectivity", "boolean", null, false),
             ("washing_machines", "steam_wash", "Steam wash programme", "boolean", null, false),
@@ -319,11 +353,11 @@ public static class ReferenceDataSeeder
             ("washing_machines", "mobile_app", "Mobile app control", "boolean", null, false),
 
             // ---- Clothing ----
-            ("clothing", "material", "Material", "text", null, false),
-            ("clothing", "size", "Size", "text", null, false),
+            ("clothing", "material", "Material", "enum", null, true),
+            ("clothing", "size", "Size", "enum", null, true),
             ("clothing", "weight_grams", "Fabric weight", "number", "g/m²", true),
-            ("clothing", "gender", "Gender", "text", null, false),
-            ("clothing", "season", "Season", "text", null, false),
+            ("clothing", "gender", "Gender", "enum", null, true),
+            ("clothing", "season", "Season", "enum", null, true),
             ("clothing", "color", "Color", "text", null, false),
             ("clothing", "care_instructions", "Care instructions", "text", null, false),
 
@@ -341,18 +375,47 @@ public static class ReferenceDataSeeder
             ("furniture", "assembly_required", "Assembly required", "boolean", null, false),
 
             ("beauty", "volume_ml", "Volume", "number", "ml", true),
-            ("beauty", "skin_type", "Skin type", "text", null, false),
-            ("beauty", "fragrance_free", "Fragrance free", "boolean", null, false),
+            ("beauty", "skin_type", "Skin type", "enum", null, true),
+            ("beauty", "fragrance_free", "Fragrance free", "boolean", null, true),
             ("beauty", "spf", "SPF", "number", null, true),
-            ("beauty", "cruelty_free", "Cruelty free", "boolean", null, false)
+            ("beauty", "cruelty_free", "Cruelty free", "boolean", null, true),
+            ("beauty", "product_type", "Product type", "enum", null, true),
+            ("beauty", "shade", "Shade", "text", null, true),
+            ("beauty", "finish", "Finish", "enum", null, true),
+            ("beauty", "vegan", "Vegan", "boolean", null, true),
+
+            // ---- Books ----
+            ("books", "author", "Author", "text", null, true),
+            ("books", "publisher", "Publisher", "text", null, true),
+            ("books", "isbn", "ISBN", "text", null, false),
+            ("books", "pages", "Pages", "number", null, true),
+            ("books", "language", "Language", "enum", null, true),
+            ("books", "book_format", "Format", "enum", null, true),
+            ("books", "genre", "Genre", "enum", null, true),
+            ("books", "publication_year", "Publication year", "number", null, true),
+
+            // ---- Home / Kitchen ----
+            ("home_kitchen", "capacity_l", "Capacity", "number", "L", true),
+            ("home_kitchen", "wattage_w", "Wattage", "number", "W", true),
+            ("home_kitchen", "material", "Material", "enum", null, true),
+            ("home_kitchen", "dimensions", "Dimensions", "text", null, false),
+            ("home_kitchen", "energy_rating", "Energy rating", "enum", null, true),
+            ("home_kitchen", "dishwasher_safe", "Dishwasher safe", "boolean", null, true),
+
+            // ---- Sports / Outdoor ----
+            ("sports_outdoor", "sport", "Sport / use case", "enum", null, true),
+            ("sports_outdoor", "material", "Material", "enum", null, true),
+            ("sports_outdoor", "size", "Size", "enum", null, true),
+            ("sports_outdoor", "weight_kg", "Weight", "number", "kg", true),
+            ("sports_outdoor", "waterproof", "Waterproof", "boolean", null, true),
+            ("sports_outdoor", "gender_fit", "Gender / fit", "enum", null, true)
         };
 
         var existing = await context.AttributeDefinitions
-            .Select(attribute => new { attribute.PrimaryCategoryId, attribute.AttributeCode })
-            .ToListAsync(cancellationToken)
+            .ToDictionaryAsync(
+                attribute => (attribute.PrimaryCategoryId, attribute.AttributeCode),
+                cancellationToken)
             .ConfigureAwait(false);
-
-        var keys = existing.Select(item => (item.PrimaryCategoryId, item.AttributeCode)).ToHashSet();
 
         foreach (var (categoryCode, code, name, valueType, unit, filterable) in definitions)
         {
@@ -361,8 +424,16 @@ public static class ReferenceDataSeeder
                 continue;
             }
 
-            if (keys.Contains((category.CategoryId, code)))
+            var typeCode = AttributeValueTypeCodes.Normalise(valueType);
+
+            if (existing.TryGetValue((category.CategoryId, code), out var definition))
             {
+                // Re-align an existing definition with the current semantics. This is reference data,
+                // not product truth, so updating the declared type does not rewrite any fact value.
+                definition.ValueTypeCode = typeCode;
+                definition.FacetTypeCode = AttributeFacetTypeCodes.FromValueType(typeCode, filterable);
+                definition.IsFilterable = filterable;
+                definition.UpdatedAt = now;
                 continue;
             }
 
@@ -371,10 +442,13 @@ public static class ReferenceDataSeeder
                 PrimaryCategoryId = category.CategoryId,
                 AttributeCode = code,
                 DisplayName = name,
-                ValueTypeCode = valueType,
+                ValueTypeCode = typeCode,
                 UnitCode = unit,
+                FacetTypeCode = AttributeFacetTypeCodes.FromValueType(typeCode, filterable),
                 IsFilterable = filterable,
-                IsComparable = true
+                IsComparable = true,
+                CreatedAt = now,
+                UpdatedAt = now
             });
         }
     }

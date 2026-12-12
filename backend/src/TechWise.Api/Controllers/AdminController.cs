@@ -38,6 +38,15 @@ public sealed class AdminController(
         return Ok(await administration.ListUsersAsync(take <= 0 ? 50 : take, cancellationToken));
     }
 
+    [HttpGet("audit/role-changes")]
+    [ProducesResponseType<IReadOnlyList<AdminRoleChangeAuditEntry>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<AdminRoleChangeAuditEntry>>> ListRoleChanges(
+        [FromQuery] int take,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await administration.ListRoleChangesAsync(take <= 0 ? 50 : take, cancellationToken));
+    }
+
     [HttpPost("users/{userId:guid}/roles")]
     [ProducesResponseType<AdminUserView>(StatusCodes.Status200OK)]
     public async Task<ActionResult<AdminUserView>> GrantRole(

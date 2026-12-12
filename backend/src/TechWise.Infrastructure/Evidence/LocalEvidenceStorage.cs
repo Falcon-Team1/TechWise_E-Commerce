@@ -122,7 +122,8 @@ public sealed class LocalEvidenceStorage(IOptions<EvidenceStorageOptions> option
                     FileName: safeName,
                     ContentType: signature.ContentType,
                     SizeBytes: total,
-                    Sha256: digest),
+                    Sha256: digest,
+                    OriginalSizeBytes: total),
                 null,
                 null);
         }
